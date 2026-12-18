@@ -1,0 +1,1068 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>FRX 量子方程 2046 | 街機旗艦版</title>
+    <meta name="description" content="FRX 量子方程 2046：融合 3D 量子軌道切換、重力跳躍與超載平移衝刺的次世代賽博街機遊戲。">
+    
+    <!-- iOS Safari 加入主畫面全螢幕與樣式設定 -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="量子方程">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#030408">
+
+    <!-- 網站與 Apple 主畫面預設 SVG Logo (JS 啟動時會自動轉為高解析 PNG 確保 iOS 100% 顯示) -->
+    <link rel="icon" id="favicon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2300f0ff'/%3E%3Cstop offset='100%25' stop-color='%238A2BE2'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='%2305060f'/%3E%3Crect x='24' y='24' width='464' height='464' rx='92' fill='none' stroke='url(%23g)' stroke-width='16'/%3E%3Cpolygon points='256,96 392,176 392,336 256,416 120,336 120,176' fill='none' stroke='%2300f0ff' stroke-width='20'/%3E%3Crect x='196' y='196' width='120' height='120' rx='16' fill='url(%23g)' transform='rotate(45 256 256)'/%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" id="apple-icon" href="">
+
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <style>
+        :root {
+            --cyan: #00f0ff;
+            --purple: #8A2BE2;
+            --magenta: #ff0055;
+            --gold: #ffd700;
+            --bg: #030408;
+            --glass: rgba(8, 12, 24, 0.72);
+            --border: rgba(0, 240, 255, 0.35);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: none;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            background: var(--bg);
+            color: #fff;
+            font-family: 'Orbitron', 'Noto Sans TC', sans-serif;
+        }
+
+        #canvas-container {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* 頂部 HUD */
+        #hud {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: max(14px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left));
+            display: none;
+            justify-content: space-between;
+            align-items: flex-start;
+            z-index: 20;
+            pointer-events: none;
+        }
+
+        .hud-stats {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .score-box {
+            font-size: clamp(22px, 5vw, 34px);
+            font-weight: 900;
+            color: var(--cyan);
+            text-shadow: 0 0 18px rgba(0, 240, 255, 0.7);
+            letter-spacing: 2px;
+            line-height: 1;
+        }
+
+        .sub-stats {
+            display: flex;
+            gap: 12px;
+            font-size: 11px;
+            color: #a0b8d0;
+            letter-spacing: 1px;
+        }
+
+        .combo-badge {
+            color: var(--gold);
+            font-weight: 700;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.6);
+        }
+
+        /* 能量條 (平移衝刺) */
+        .dash-meter-wrap {
+            width: 130px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(0, 240, 255, 0.4);
+            border-radius: 99px;
+            overflow: hidden;
+            margin-top: 4px;
+        }
+
+        #dash-meter-fill {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--cyan), var(--purple));
+            box-shadow: 0 0 12px var(--cyan);
+            transition: width 0.1s linear;
+        }
+
+        .hud-actions {
+            display: flex;
+            gap: 10px;
+            pointer-events: auto;
+        }
+
+        .icon-btn {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            color: var(--cyan);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .icon-btn:active { transform: scale(0.92); background: rgba(0, 240, 255, 0.2); }
+        .icon-btn.muted { color: var(--magenta); border-color: rgba(255, 0, 85, 0.5); }
+        .icon-btn svg { width: 20px; height: 20px; fill: currentColor; }
+
+        /* 手機與平板觸控按鍵 */
+        #mobile-controls {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 0 max(16px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+            display: none;
+            justify-content: space-between;
+            align-items: flex-end;
+            z-index: 20;
+            pointer-events: none;
+        }
+
+        .ctrl-group {
+            display: flex;
+            gap: 12px;
+            pointer-events: auto;
+        }
+
+        .touch-btn {
+            width: 68px;
+            height: 68px;
+            border-radius: 16px;
+            background: rgba(8, 14, 28, 0.55);
+            border: 1.5px solid rgba(0, 240, 255, 0.45);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            color: var(--cyan);
+            font-weight: 900;
+            font-size: 13px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 2px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+            transition: 0.1s;
+        }
+
+        .touch-btn:active, .touch-btn.active {
+            background: rgba(0, 240, 255, 0.28);
+            transform: scale(0.92);
+            box-shadow: 0 0 20px var(--cyan);
+        }
+
+        .touch-btn.dash {
+            width: 82px;
+            border-color: rgba(189, 0, 255, 0.7);
+            color: #e082ff;
+        }
+
+        .touch-btn.dash.active {
+            background: rgba(189, 0, 255, 0.35);
+            box-shadow: 0 0 24px #bd00ff;
+        }
+
+        .touch-btn svg { width: 24px; height: 24px; fill: currentColor; }
+
+        /* 覆蓋層介面 (開始 / 暫停 / 造型 / 結算) */
+        .overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background: radial-gradient(circle at center, rgba(10, 6, 26, 0.65), rgba(2, 3, 8, 0.92));
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            transition: opacity 0.4s ease;
+        }
+
+        .panel {
+            width: 100%;
+            max-width: 440px;
+            max-height: 90dvh;
+            overflow-y: auto;
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 28px 24px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7), inset 0 0 30px rgba(0, 240, 255, 0.08);
+        }
+
+        /* 遊戲內建向量 Logo */
+        .game-logo {
+            width: 78px;
+            height: 78px;
+            margin: 0 auto 14px;
+            display: block;
+            filter: drop-shadow(0 0 18px rgba(0, 240, 255, 0.65));
+        }
+
+        h1.title {
+            font-size: clamp(26px, 6vw, 34px);
+            font-weight: 900;
+            letter-spacing: 3px;
+            background: linear-gradient(90deg, #fff, var(--cyan), #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 6px;
+        }
+
+        .subtitle {
+            font-size: 12px;
+            color: #94a3b8;
+            letter-spacing: 2px;
+            margin-bottom: 22px;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--cyan), var(--purple));
+            color: #030408;
+            font-family: inherit;
+            font-size: 16px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            cursor: pointer;
+            box-shadow: 0 0 25px rgba(0, 240, 255, 0.4);
+            transition: 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 0 32px rgba(0, 240, 255, 0.6); }
+        .btn-primary:active { transform: scale(0.97); }
+
+        .btn-secondary {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #e2e8f0;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: 0.2s;
+        }
+
+        .btn-secondary:active { background: rgba(0, 240, 255, 0.15); }
+
+        .hint-box {
+            margin-top: 18px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            font-size: 11px;
+            color: #94a3b8;
+            line-height: 1.6;
+        }
+
+        /* 造型自定義區 */
+        .skin-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 14px 0;
+        }
+
+        .skin-card {
+            aspect-ratio: 1;
+            border-radius: 12px;
+            border: 2px solid rgba(255, 255, 255, 0.18);
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .skin-card:hover, .skin-card.selected {
+            border-color: var(--cyan);
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.5);
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 18px 0;
+        }
+
+        .stat-card {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 12px;
+        }
+
+        .stat-label { font-size: 10px; color: #94a3b8; letter-spacing: 1px; }
+        .stat-val { font-size: 22px; font-weight: 900; color: var(--cyan); margin-top: 4px; }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <div id="canvas-container"></div>
+
+    <!-- 遊戲中 HUD -->
+    <div id="hud">
+        <div class="hud-stats">
+            <div class="score-box" id="ui-score">0</div>
+            <div class="sub-stats">
+                <span>BEST <b id="ui-best">0</b></span>
+                <span class="combo-badge" id="ui-combo"></span>
+            </div>
+            <div class="dash-meter-wrap" title="量子衝刺能量">
+                <div id="dash-meter-fill"></div>
+            </div>
+        </div>
+        <div class="hud-actions">
+            <button class="icon-btn" id="btn-audio" onclick="toggleAudio()" title="音效開關">
+                <svg id="audio-icon" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+            </button>
+            <button class="icon-btn" onclick="openPause()" title="暫停與外觀">
+                <svg viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- 觸控裝置專屬按鍵 -->
+    <div id="mobile-controls">
+        <div class="ctrl-group">
+            <button class="touch-btn" id="btn-left" aria-label="左移">
+                <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+            </button>
+            <button class="touch-btn" id="btn-right" aria-label="右移">
+                <svg viewBox="0 0 24 24"><path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/></svg>
+            </button>
+        </div>
+        <div class="ctrl-group">
+            <button class="touch-btn" id="btn-jump">
+                <svg viewBox="0 0 24 24"><path d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z"/></svg>
+                <span>跳躍</span>
+            </button>
+            <button class="touch-btn dash" id="btn-dash">
+                <svg viewBox="0 0 24 24"><path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z"/></svg>
+                <span>衝刺</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- 開始畫面 -->
+    <div id="start-screen" class="overlay">
+        <div class="panel">
+            <svg class="game-logo" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#00f0ff"/>
+                        <stop offset="100%" stop-color="#8A2BE2"/>
+                    </linearGradient>
+                </defs>
+                <rect width="512" height="512" rx="112" fill="#05060f"/>
+                <rect x="24" y="24" width="464" height="464" rx="92" fill="none" stroke="url(#logoGrad)" stroke-width="18"/>
+                <polygon points="256,96 392,176 392,336 256,416 120,336 120,176" fill="none" stroke="#00f0ff" stroke-width="20"/>
+                <rect x="196" y="196" width="120" height="120" rx="18" fill="url(#logoGrad)" transform="rotate(45 256 256)"/>
+            </svg>
+            <h1 class="title">量子方程 2046</h1>
+            <div class="subtitle">FRX QUANTUM EQUATION · ARCADE</div>
+            <button class="btn-primary" onclick="startGame()">展開量子穿梭</button>
+            <button class="btn-secondary" onclick="openSkinFromStart()">自定義方塊外觀</button>
+            <div class="hint-box">
+                電腦：<b>← / →</b> 切軌 ｜ <b>空白鍵 / ↑</b> 跳躍 ｜ <b>Shift</b> 平移衝刺<br>
+                手機：支援 <b>左右上下滑動</b> 或使用下方專屬控制鍵
+            </div>
+        </div>
+    </div>
+
+    <!-- 暫停與外觀自定義選單 -->
+    <div id="pause-screen" class="overlay hidden">
+        <div class="panel">
+            <h2 style="color:var(--cyan); letter-spacing:2px; margin-bottom:6px;">系統暫停</h2>
+            <div class="subtitle" style="margin-bottom:14px;">SKIN & SYSTEM</div>
+            <div style="text-align:left; font-size:12px; color:#cbd5e1; margin-bottom:6px;">極緻幻彩漸層</div>
+            <div class="skin-grid" id="grad-list"></div>
+            <div style="display:flex; gap:10px; align-items:center; justify-content:space-between; margin:12px 0; font-size:12px; color:#cbd5e1;">
+                <label>核心顏色 <input type="color" id="color-picker" value="#8A2BE2" onchange="setCustomColor(this.value)" style="vertical-align:middle; background:none; border:none; width:36px; height:28px; cursor:pointer;"></label>
+                <label class="btn-secondary" style="width:auto; margin:0; padding:8px 12px; font-size:12px;">
+                    上傳貼圖
+                    <input type="file" accept="image/*" onchange="uploadImage(this)" hidden>
+                </label>
+            </div>
+            <button class="btn-primary" id="btn-resume" onclick="closePause()">繼續遊戲</button>
+            <button class="btn-secondary" onclick="restartGame()">重新開始</button>
+        </div>
+    </div>
+
+    <!-- 結算畫面 -->
+    <div id="gameover-screen" class="overlay hidden">
+        <div class="panel">
+            <h2 style="color:var(--magenta); font-size:28px; letter-spacing:3px; text-shadow:0 0 18px rgba(255,0,85,0.6);">連線中斷</h2>
+            <div class="result-grid">
+                <div class="stat-card">
+                    <div class="stat-label">本次積分</div>
+                    <div class="stat-val" id="final-score">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">歷史最高</div>
+                    <div class="stat-val" id="final-best" style="color:var(--gold);">0</div>
+                </div>
+            </div>
+            <button class="btn-primary" onclick="restartGame()">再次挑戰</button>
+            <button class="btn-secondary" onclick="backToMenu()">返回主選單</button>
+        </div>
+    </div>
+
+    <script>
+        /* 自動生成高解析 180x180 PNG 作為 iOS apple-touch-icon，確保加入主畫面顯示 Logo */
+        (function generateAppleIcon() {
+            const c = document.createElement('canvas');
+            c.width = 180; c.height = 180;
+            const x = c.getContext('2d');
+            x.fillStyle = '#05060f';
+            x.fillRect(0, 0, 180, 180);
+            const g = x.createLinearGradient(0, 0, 180, 180);
+            g.addColorStop(0, '#00f0ff');
+            g.addColorStop(1, '#8A2BE2');
+            x.strokeStyle = g;
+            x.lineWidth = 8;
+            x.strokeRect(14, 14, 152, 152);
+            x.beginPath();
+            for (let i = 0; i < 6; i++) {
+                const a = Math.PI / 3 * i - Math.PI / 2;
+                const px = 90 + 52 * Math.cos(a);
+                const py = 90 + 52 * Math.sin(a);
+                i === 0 ? x.moveTo(px, py) : x.lineTo(px, py);
+            }
+            x.closePath();
+            x.strokeStyle = '#00f0ff';
+            x.lineWidth = 7;
+            x.stroke();
+            x.save();
+            x.translate(90, 90);
+            x.rotate(Math.PI / 4);
+            x.fillStyle = g;
+            x.fillRect(-24, -24, 48, 48);
+            x.restore();
+            document.getElementById('apple-icon').href = c.toDataURL('image/png');
+        })();
+
+        /* Web Audio API 賽博音效與動態 BGM 引擎 */
+        let audioCtx = null, bgmTimer = null, isMuted = false;
+
+        function initAudio() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function toggleAudio() {
+            initAudio();
+            isMuted = !isMuted;
+            const btn = document.getElementById('btn-audio');
+            const icon = document.getElementById('audio-icon');
+            btn.classList.toggle('muted', isMuted);
+            icon.innerHTML = isMuted
+                ? '<path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>'
+                : '<path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>';
+        }
+
+        function playTone(type, f1, f2, dur, vol) {
+            if (!audioCtx || isMuted) return;
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(f1, now);
+            osc.frequency.exponentialRampToValueAtTime(f2, now + dur);
+            gain.gain.setValueAtTime(vol, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + dur);
+        }
+
+        function playCrash() {
+            if (!audioCtx || isMuted) return;
+            const len = audioCtx.sampleRate * 0.35;
+            const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+            const data = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+            const src = audioCtx.createBufferSource();
+            src.buffer = buf;
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.value = 600;
+            const gain = audioCtx.createGain();
+            gain.gain.setValueAtTime(0.28, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
+            src.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+            src.start();
+        }
+
+        function startBGM() {
+            stopBGM();
+            const bass = [110, 110, 130.8, 146.8, 110, 98, 110, 164.8];
+            let step = 0;
+            bgmTimer = setInterval(() => {
+                if (!audioCtx || isMuted || gameState !== 'PLAYING') return;
+                const freq = bass[step % bass.length] * (isDashing ? 1.12 : 1);
+                playTone('sawtooth', freq, freq * 0.98, 0.14, 0.055);
+                if (step % 4 === 0) playTone('sine', 150, 36, 0.09, 0.12);
+                if (step % 2 === 1) playTone('square', freq * 2, freq * 2.02, 0.06, 0.025);
+                step++;
+            }, 135);
+        }
+
+        function stopBGM() {
+            if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+        }
+
+        /* 遊戲核心狀態與 Three.js 場景 */
+        let scene, camera, renderer, player, gridHelper, playerLight;
+        let gameState = 'START'; // START, PLAYING, PAUSED, GAMEOVER
+        let openedFromStart = false;
+
+        let score = 0;
+        let bestScore = parseInt(localStorage.getItem('frx_qe_best') || '0', 10);
+        let combo = 0;
+        let dashEnergy = 100;
+        let isDashing = false;
+        let dashEndTime = 0;
+        let shakeTime = 0;
+
+        let lane = 0;
+        const LANES = [-2.5, 0, 2.5];
+        let playerY = 0.5, vy = 0, isGrounded = true, targetRotX = 0;
+
+        let baseSpeed = 0.72;
+        let obstacles = [], orbs = [], trails = [], sideLines = [];
+        let spawnTimer = 0, lastFrame = performance.now();
+
+        const GRADIENTS = [
+            ['#00f0ff', '#8A2BE2'],
+            ['#ff007f', '#7928ca'],
+            ['#00f2fe', '#4facfe'],
+            ['#f093fb', '#f5576c'],
+            ['#ffe600', '#ff3366'],
+            ['#00ff9d', '#00b8ff']
+        ];
+
+        const isTouchDevice = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+
+        initThree();
+        renderGradients();
+        document.getElementById('ui-best').innerText = bestScore;
+
+        function initThree() {
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x03040a);
+            scene.fog = new THREE.FogExp2(0x03040a, 0.018);
+
+            camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 300);
+            camera.position.set(8, 5.5, 11);
+            camera.lookAt(0, 0.8, -12);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.25;
+            document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+            // 賽道與反射地面
+            const floor = new THREE.Mesh(
+                new THREE.PlaneGeometry(40, 260),
+                new THREE.MeshStandardMaterial({ color: 0x060814, roughness: 0.25, metalness: 0.85 })
+            );
+            floor.rotation.x = -Math.PI / 2;
+            floor.position.z = -100;
+            scene.add(floor);
+
+            gridHelper = new THREE.GridHelper(220, 55, 0x00f0ff, 0x1a1040);
+            gridHelper.position.set(0, 0.02, -90);
+            scene.add(gridHelper);
+
+            // 左右霓虹邊界與賽道導引線
+            [-4.2, 4.2].forEach(x => {
+                const rail = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.18, 0.18, 220),
+                    new THREE.MeshStandardMaterial({ color: 0x00f0ff, emissive: 0x00f0ff, emissiveIntensity: 1.2 })
+                );
+                rail.position.set(x, 0.09, -90);
+                scene.add(rail);
+                sideLines.push(rail);
+            });
+
+            [-1.25, 1.25].forEach(x => {
+                const div = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.05, 0.03, 220),
+                    new THREE.MeshBasicMaterial({ color: 0x8A2BE2, transparent: true, opacity: 0.45 })
+                );
+                div.position.set(x, 0.03, -90);
+                scene.add(div);
+            });
+
+            // 玩家量子方塊
+            player = new THREE.Mesh(
+                new THREE.BoxGeometry(0.95, 0.95, 0.95),
+                new THREE.MeshStandardMaterial({
+                    color: 0x00f0ff, emissive: 0x8A2BE2, emissiveIntensity: 0.85, roughness: 0.15, metalness: 0.6
+                })
+            );
+            player.position.set(0, 0.5, 0);
+            scene.add(player);
+
+            // 燈光系統
+            scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+            const dirLight = new THREE.DirectionalLight(0x00f0ff, 1.1);
+            dirLight.position.set(6, 15, 10);
+            scene.add(dirLight);
+
+            playerLight = new THREE.PointLight(0x00f0ff, 2.5, 18);
+            scene.add(playerLight);
+
+            bindEvents();
+            requestAnimationFrame(loop);
+        }
+
+        function bindEvents() {
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+
+            // 鍵盤操作
+            window.addEventListener('keydown', e => {
+                if (e.code === 'Escape' && (gameState === 'PLAYING' || gameState === 'PAUSED')) {
+                    gameState === 'PLAYING' ? openPause() : closePause();
+                    return;
+                }
+                if (gameState !== 'PLAYING') {
+                    if (e.code === 'Space' && gameState === 'START') startGame();
+                    return;
+                }
+                const k = e.key.toLowerCase();
+                if (k === 'arrowleft' || k === 'a') moveLane(-1);
+                if (k === 'arrowright' || k === 'd') moveLane(1);
+                if (k === ' ' || k === 'arrowup' || k === 'w') { e.preventDefault(); doJump(); }
+                if (k === 'shift') doDash();
+            });
+
+            // 滑動手勢 (手機/平板皆可)
+            let sx = 0, sy = 0;
+            renderer.domElement.addEventListener('touchstart', e => {
+                sx = e.touches[0].clientX;
+                sy = e.touches[0].clientY;
+            }, { passive: true });
+
+            renderer.domElement.addEventListener('touchend', e => {
+                if (gameState !== 'PLAYING') return;
+                const dx = e.changedTouches[0].clientX - sx;
+                const dy = e.changedTouches[0].clientY - sy;
+                if (Math.abs(dx) > 32 || Math.abs(dy) > 32) {
+                    if (Math.abs(dx) > Math.abs(dy)) moveLane(dx > 0 ? 1 : -1);
+                    else if (dy < -32) doJump();
+                    else if (dy > 32) doDash();
+                }
+            }, { passive: true });
+
+            // 專屬觸控按鈕
+            const bindBtn = (id, fn) => {
+                const el = document.getElementById(id);
+                const handler = e => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    el.classList.add('active');
+                    setTimeout(() => el.classList.remove('active'), 120);
+                    fn();
+                };
+                el.addEventListener('touchstart', handler, { passive: false });
+                el.addEventListener('mousedown', handler);
+            };
+            bindBtn('btn-left', () => moveLane(-1));
+            bindBtn('btn-right', () => moveLane(1));
+            bindBtn('btn-jump', () => doJump());
+            bindBtn('btn-dash', () => doDash());
+        }
+
+        function moveLane(dir) {
+            if (gameState !== 'PLAYING') return;
+            const next = Math.max(-1, Math.min(1, lane + dir));
+            if (next !== lane) {
+                lane = next;
+                initAudio();
+                playTone('triangle', 320, 520, 0.06, 0.08);
+            }
+        }
+
+        function doJump() {
+            if (gameState !== 'PLAYING' || !isGrounded) return;
+            initAudio();
+            isGrounded = false;
+            vy = 0.34;
+            targetRotX -= Math.PI * 2;
+            playTone('square', 240, 680, 0.13, 0.09);
+        }
+
+        function doDash() {
+            if (gameState !== 'PLAYING' || isDashing || dashEnergy < 35) return;
+            initAudio();
+            isDashing = true;
+            dashEnergy = Math.max(0, dashEnergy - 35);
+            dashEndTime = performance.now() + 950;
+            playTone('sawtooth', 140, 520, 0.28, 0.12);
+        }
+
+        function startGame() {
+            initAudio();
+            resetWorld();
+            gameState = 'PLAYING';
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('gameover-screen').classList.add('hidden');
+            document.getElementById('pause-screen').classList.add('hidden');
+            document.getElementById('hud').style.display = 'flex';
+            if (isTouchDevice || window.innerWidth <= 900) {
+                document.getElementById('mobile-controls').style.display = 'flex';
+            }
+            lastFrame = performance.now();
+            startBGM();
+        }
+
+        function restartGame() {
+            startGame();
+        }
+
+        function backToMenu() {
+            stopBGM();
+            gameState = 'START';
+            resetWorld();
+            document.getElementById('hud').style.display = 'none';
+            document.getElementById('mobile-controls').style.display = 'none';
+            document.getElementById('gameover-screen').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+        }
+
+        function openPause() {
+            if (gameState !== 'PLAYING') return;
+            openedFromStart = false;
+            gameState = 'PAUSED';
+            stopBGM();
+            document.getElementById('btn-resume').innerText = '繼續遊戲';
+            document.getElementById('pause-screen').classList.remove('hidden');
+        }
+
+        function openSkinFromStart() {
+            openedFromStart = true;
+            document.getElementById('btn-resume').innerText = '套用並返回';
+            document.getElementById('pause-screen').classList.remove('hidden');
+        }
+
+        function closePause() {
+            document.getElementById('pause-screen').classList.add('hidden');
+            if (openedFromStart) return;
+            gameState = 'PLAYING';
+            lastFrame = performance.now();
+            startBGM();
+        }
+
+        function resetWorld() {
+            obstacles.forEach(o => scene.remove(o.mesh));
+            orbs.forEach(o => scene.remove(o));
+            trails.forEach(t => scene.remove(t));
+            obstacles = []; orbs = []; trails = [];
+            score = 0; combo = 0; dashEnergy = 100; isDashing = false;
+            lane = 0; playerY = 0.5; vy = 0; isGrounded = true; targetRotX = 0;
+            player.position.set(0, 0.5, 0);
+            player.rotation.set(0, 0, 0);
+            spawnTimer = 0;
+            updateHUD();
+        }
+
+        function spawnWave() {
+            const laneOrder = [0, 1, 2].sort(() => Math.random() - 0.5);
+            const r = Math.random();
+
+            if (r < 0.35) {
+                // 低矮雷射欄 (可跳躍越過，亦可切軌閃避)
+                const mesh = new THREE.Mesh(
+                    new THREE.BoxGeometry(2.1, 0.85, 0.55),
+                    new THREE.MeshStandardMaterial({ color: 0xff0055, emissive: 0xff0055, emissiveIntensity: 1.0 })
+                );
+                mesh.position.set(LANES[laneOrder[0]], 0.45, -110);
+                scene.add(mesh);
+                obstacles.push({ mesh, type: 'low', lane: laneOrder[0] });
+            } else {
+                // 高聳量子障礙塊 (1~2個，必保留至少一條安全軌道)
+                const count = (Math.random() < 0.45 && score > 150) ? 2 : 1;
+                for (let i = 0; i < count; i++) {
+                    const mesh = new THREE.Mesh(
+                        new THREE.BoxGeometry(1.4, 2.2, 1.4),
+                        new THREE.MeshStandardMaterial({ color: 0xff0055, emissive: 0xff0055, emissiveIntensity: 0.9, roughness: 0.2 })
+                    );
+                    mesh.position.set(LANES[laneOrder[i]], 1.1, -110);
+                    scene.add(mesh);
+                    obstacles.push({ mesh, type: 'tall', lane: laneOrder[i] });
+                }
+            }
+
+            // 在安全軌道生成能量晶體
+            if (Math.random() < 0.7) {
+                const orb = new THREE.Mesh(
+                    new THREE.OctahedronGeometry(0.38, 0),
+                    new THREE.MeshStandardMaterial({ color: 0xffd700, emissive: 0xffaa00, emissiveIntensity: 1.2 })
+                );
+                orb.position.set(LANES[laneOrder[2]], Math.random() < 0.3 ? 1.8 : 0.75, -110);
+                scene.add(orb);
+                orbs.push(orb);
+            }
+        }
+
+        function updateHUD() {
+            document.getElementById('ui-score').innerText = Math.floor(score);
+            document.getElementById('ui-best').innerText = bestScore;
+            document.getElementById('ui-combo').innerText = combo >= 2 ? `COMBO x${combo}` : '';
+            document.getElementById('dash-meter-fill').style.width = `${dashEnergy}%`;
+            document.getElementById('dash-meter-fill').style.background = isDashing
+                ? 'linear-gradient(90deg, #bd00ff, #ff00ff)'
+                : 'linear-gradient(90deg, #00f0ff, #8A2BE2)';
+        }
+
+        function triggerGameOver() {
+            gameState = 'GAMEOVER';
+            stopBGM();
+            playCrash();
+            shakeTime = 18;
+            const final = Math.floor(score);
+            if (final > bestScore) {
+                bestScore = final;
+                localStorage.setItem('frx_qe_best', String(bestScore));
+            }
+            document.getElementById('final-score').innerText = final;
+            document.getElementById('final-best').innerText = bestScore;
+            document.getElementById('hud').style.display = 'none';
+            document.getElementById('mobile-controls').style.display = 'none';
+            document.getElementById('gameover-screen').classList.remove('hidden');
+        }
+
+        function loop(now) {
+            requestAnimationFrame(loop);
+            const dt = Math.min((now - lastFrame) / 16.67, 2.2);
+            lastFrame = now;
+
+            if (gameState !== 'PLAYING') {
+                if (gameState === 'START') {
+                    camera.position.x = Math.sin(now * 0.0006) * 5;
+                    camera.position.y = 4.6 + Math.cos(now * 0.0008) * 0.4;
+                    camera.position.z = 10;
+                    camera.lookAt(0, 0.8, -12);
+                    player.rotation.y += 0.015 * dt;
+                } else if (shakeTime > 0) {
+                    shakeTime -= dt;
+                    camera.position.x += (Math.random() - 0.5) * 0.4;
+                }
+                renderer.render(scene, camera);
+                return;
+            }
+
+            // 速度與衝刺狀態
+            if (isDashing && now > dashEndTime) isDashing = false;
+            const speed = (baseSpeed + Math.min(score * 0.0005, 0.65)) * (isDashing ? 1.85 : 1);
+
+            score += speed * dt * (isDashing ? 2.4 : 1.0);
+            dashEnergy = Math.min(100, dashEnergy + (isDashing ? 0 : 0.14 * dt));
+
+            // 玩家移動、跳躍物理與旋轉
+            player.position.x = THREE.MathUtils.lerp(player.position.x, LANES[lane + 1], Math.min(1, 0.24 * dt));
+            vy -= 0.022 * dt;
+            playerY += vy * dt;
+            if (playerY <= 0.5) { playerY = 0.5; vy = 0; isGrounded = true; }
+            player.position.y = playerY;
+            player.rotation.x = THREE.MathUtils.lerp(player.rotation.x, targetRotX, 0.2 * dt);
+            player.rotation.z = (LANES[lane + 1] - player.position.x) * -0.18;
+
+            playerLight.position.set(player.position.x, player.position.y + 1.2, player.position.z + 1);
+            playerLight.color.setHex(isDashing ? 0xbd00ff : 0x00f0ff);
+
+            // 動態相機視野 (衝刺時拉寬增強速度感)
+            camera.fov = THREE.MathUtils.lerp(camera.fov, isDashing ? 86 : 68, 0.12 * dt);
+            camera.updateProjectionMatrix();
+            camera.position.x = THREE.MathUtils.lerp(camera.position.x, player.position.x * 0.45, 0.1 * dt);
+            camera.position.y = THREE.MathUtils.lerp(camera.position.y, 4.4 + (playerY - 0.5) * 0.35, 0.1 * dt);
+            camera.position.z = THREE.MathUtils.lerp(camera.position.z, 8.2, 0.1 * dt);
+            camera.lookAt(player.position.x * 0.2, 0.9, -14);
+
+            // 網格捲動感
+            gridHelper.position.z = ((gridHelper.position.z + speed * dt) % 4) - 90;
+
+            // 殘影粒子
+            if (Math.random() > 0.25) {
+                const t = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.85, 0.85, 0.85),
+                    new THREE.MeshBasicMaterial({
+                        color: isDashing ? 0xbd00ff : (player.material.emissive || 0x00f0ff),
+                        transparent: true, opacity: isDashing ? 0.55 : 0.32
+                    })
+                );
+                t.position.copy(player.position);
+                t.rotation.copy(player.rotation);
+                scene.add(t);
+                trails.push(t);
+            }
+            for (let i = trails.length - 1; i >= 0; i--) {
+                const t = trails[i];
+                t.position.z += speed * 0.65 * dt;
+                t.scale.multiplyScalar(0.92);
+                t.material.opacity -= 0.035 * dt;
+                if (t.material.opacity <= 0) { scene.remove(t); trails.splice(i, 1); }
+            }
+
+            // 生成障礙波次
+            spawnTimer -= dt;
+            if (spawnTimer <= 0) {
+                spawnWave();
+                spawnTimer = Math.max(24, 52 - score * 0.008) / (isDashing ? 1.5 : 1);
+            }
+
+            // 更新障礙與碰撞判定
+            for (let i = obstacles.length - 1; i >= 0; i--) {
+                const o = obstacles[i];
+                o.mesh.position.z += speed * dt;
+                const dx = Math.abs(player.position.x - o.mesh.position.x);
+                const dz = Math.abs(player.position.z - o.mesh.position.z);
+
+                if (dx < 0.85 && dz < 0.85) {
+                    const hitHeight = o.type === 'low' ? 1.05 : 2.3;
+                    if (player.position.y < hitHeight) {
+                        if (isDashing) {
+                            // 衝刺撞碎障礙加分
+                            score += 50;
+                            combo++;
+                            playTone('square', 400, 900, 0.09, 0.1);
+                            scene.remove(o.mesh);
+                            obstacles.splice(i, 1);
+                            continue;
+                        } else {
+                            triggerGameOver();
+                            return;
+                        }
+                    }
+                }
+                if (o.mesh.position.z > 12) { scene.remove(o.mesh); obstacles.splice(i, 1); }
+            }
+
+            // 更新能量晶體
+            for (let i = orbs.length - 1; i >= 0; i--) {
+                const orb = orbs[i];
+                orb.position.z += speed * dt;
+                orb.rotation.y += 0.08 * dt;
+                if (orb.position.distanceTo(player.position) < 1.3) {
+                    combo++;
+                    score += 30 + combo * 5;
+                    dashEnergy = Math.min(100, dashEnergy + 20);
+                    playTone('sine', 660, 1200, 0.1, 0.1);
+                    scene.remove(orb);
+                    orbs.splice(i, 1);
+                    continue;
+                }
+                if (orb.position.z > 12) { scene.remove(orb); orbs.splice(i, 1); }
+            }
+
+            updateHUD();
+            renderer.render(scene, camera);
+        }
+
+        /* 造型自定義系統 */
+        function setCustomColor(hex) {
+            player.material = new THREE.MeshStandardMaterial({
+                color: hex, emissive: hex, emissiveIntensity: 0.8, roughness: 0.15, metalness: 0.6
+            });
+        }
+
+        function uploadImage(input) {
+            if (!input.files || !input.files[0]) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                new THREE.TextureLoader().load(e.target.result, tex => {
+                    player.material = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.2 });
+                });
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+
+        function renderGradients() {
+            const list = document.getElementById('grad-list');
+            list.innerHTML = '';
+            GRADIENTS.forEach(colors => {
+                const card = document.createElement('div');
+                card.className = 'skin-card';
+                card.style.background = `linear-gradient(135deg, ${colors[0]}, ${colors[1]})`;
+                card.onclick = () => {
+                    const c = document.createElement('canvas');
+                    c.width = 256; c.height = 256;
+                    const ctx = c.getContext('2d');
+                    const g = ctx.createLinearGradient(0, 0, 256, 256);
+                    g.addColorStop(0, colors[0]); g.addColorStop(1, colors[1]);
+                    ctx.fillStyle = g; ctx.fillRect(0, 0, 256, 256);
+                    player.material = new THREE.MeshStandardMaterial({
+                        map: new THREE.CanvasTexture(c), roughness: 0.15, metalness: 0.5
+                    });
+                };
+                list.appendChild(card);
+            });
+        }
+    </script>
+</body>
+</html>
