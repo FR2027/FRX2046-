@@ -3,18 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>FRX 量子方程 2046 | 街機終極旗艦版</title>
-    <meta name="description" content="FRX 量子方程 2046 終極旗艦版：電影級光影、虛擬街機把手、道具系統與超載破壞快感。">
+    <title>FRX 量子方程 2046 | 街機硬體旗艦版</title>
+    <meta name="description" content="FRX 量子方程 2046 硬體旗艦版：3D 軌道切換、虛擬街機把手、道具系統與超載破壞快感。">
 
     <!-- iOS Safari 加入主畫面全螢幕 -->
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="量子方程">
     <meta name="mobile-web-app-capable" content="yes">
-    <meta name="theme-color" content="#02030a">
+    <meta name="theme-color" content="#06080c">
 
     <!-- 網站與 Apple 主畫面高質感 Logo -->
-    <link rel="icon" id="favicon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2300f0ff'/%3E%3Cstop offset='100%25' stop-color='%238A2BE2'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='%2304050e'/%3E%3Crect x='22' y='22' width='468' height='468' rx='94' fill='none' stroke='url(%23g)' stroke-width='16'/%3E%3Cpolygon points='256,88 400,172 400,340 256,424 112,340 112,172' fill='none' stroke='%2300f0ff' stroke-width='20'/%3E%3Crect x='194' y='194' width='124' height='124' rx='18' fill='url(%23g)' transform='rotate(45 256 256)'/%3E%3C/svg%3E">
+    <link rel="icon" id="favicon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%2306080c'/%3E%3Crect x='28' y='28' width='456' height='456' rx='76' fill='none' stroke='%2318e0ff' stroke-width='18'/%3E%3Cpolygon points='256,92 396,174 396,338 256,420 116,338 116,174' fill='none' stroke='%23ffb020' stroke-width='18'/%3E%3Crect x='198' y='198' width='116' height='116' rx='10' fill='%2318e0ff' transform='rotate(45 256 256)'/%3E%3C/svg%3E">
     <link rel="apple-touch-icon" id="apple-icon" href="">
 
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
@@ -22,14 +22,18 @@
 
     <style>
         :root {
-            --cyan: #00f0ff;
-            --purple: #9d4edd;
-            --magenta: #ff0055;
-            --gold: #ffd700;
-            --green: #00ff9d;
-            --bg: #02030a;
-            --glass: rgba(8, 12, 26, 0.72);
-            --border: rgba(0, 240, 255, 0.35);
+            --cyan: #18e0ff;
+            --amber: #ffb020;
+            --purple: #8b5cf6;
+            --magenta: #ff2e63;
+            --gold: #ffd166;
+            --green: #10e89a;
+            --bg: #06080c;
+            --surface: #0c1017;
+            --surface-2: #121822;
+            --border: #253042;
+            --text: #eef3f8;
+            --muted: #7c8a9e;
         }
 
         * {
@@ -49,42 +53,46 @@
             height: 100dvh;
             overflow: hidden;
             background: var(--bg);
-            color: #fff;
+            color: var(--text);
             font-family: 'Orbitron', 'Noto Sans TC', sans-serif;
         }
 
         #canvas-container { position: fixed; inset: 0; z-index: 1; }
 
-        /* 電影感掃描線與暗角 + 衝刺閃光層 */
+        /* 工業暗角與衝刺訊號框（去 AI 漸層糊光） */
         #fx-vignette {
             position: fixed;
             inset: 0;
             z-index: 5;
             pointer-events: none;
-            background: radial-gradient(circle at center, transparent 52%, rgba(0, 0, 0, 0.65) 100%);
-            transition: box-shadow 0.2s;
+            box-shadow: inset 0 0 96px rgba(0, 0, 0, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            transition: box-shadow 0.16s ease, border-color 0.16s ease;
         }
         #fx-vignette.dashing {
-            box-shadow: inset 0 0 90px rgba(157, 78, 221, 0.65), inset 0 0 30px rgba(0, 240, 255, 0.5);
+            border-color: rgba(255, 176, 32, 0.7);
+            box-shadow: inset 0 0 64px rgba(255, 176, 32, 0.22), inset 0 0 120px rgba(0, 0, 0, 0.88);
         }
 
-        /* 浮動提示文字 */
+        /* 浮動提示 */
         #toast {
             position: fixed;
-            top: 22%;
+            top: 21%;
             left: 50%;
-            transform: translateX(-50%) scale(0.8);
+            transform: translateX(-50%) translateY(6px);
             z-index: 25;
-            font-size: clamp(18px, 4.5vw, 26px);
+            font-size: clamp(14px, 3.6vw, 19px);
             font-weight: 900;
             letter-spacing: 3px;
-            color: var(--gold);
-            text-shadow: 0 0 20px currentColor;
+            padding: 6px 14px;
+            background: rgba(12, 16, 23, 0.94);
+            border: 1px solid var(--amber);
+            color: var(--amber);
             opacity: 0;
             pointer-events: none;
-            transition: all 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+            transition: opacity 0.18s ease, transform 0.18s ease;
         }
-        #toast.show { opacity: 1; transform: translateX(-50%) scale(1); }
+        #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
         /* 頂部 HUD */
         #hud {
@@ -99,12 +107,12 @@
         }
 
         .score-box {
-            font-size: clamp(24px, 5.5vw, 38px);
+            font-size: clamp(24px, 5.2vw, 36px);
             font-weight: 900;
-            color: #fff;
-            text-shadow: 0 0 18px var(--cyan), 0 0 32px rgba(0, 240, 255, 0.5);
+            color: var(--text);
             letter-spacing: 2px;
             line-height: 1;
+            font-variant-numeric: tabular-nums;
         }
 
         .sub-stats {
@@ -112,59 +120,57 @@
             gap: 10px;
             align-items: center;
             font-size: 11px;
-            color: #94a3b8;
-            margin-top: 4px;
+            color: var(--muted);
+            margin-top: 5px;
             letter-spacing: 1px;
+            font-variant-numeric: tabular-nums;
         }
-        .combo-badge { color: var(--gold); font-weight: 900; text-shadow: 0 0 10px rgba(255,215,0,0.6); }
+        .sub-stats b { color: var(--text); }
+        .combo-badge { color: var(--amber); font-weight: 900; }
 
         .dash-bar-wrap {
-            width: 145px;
-            height: 9px;
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(0, 240, 255, 0.5);
-            border-radius: 99px;
+            width: 152px;
+            height: 7px;
+            background: var(--surface);
+            border: 1px solid var(--border);
             overflow: hidden;
             margin-top: 6px;
-            box-shadow: 0 0 12px rgba(0, 240, 255, 0.2);
         }
         #dash-bar-fill {
             width: 100%; height: 100%;
-            background: linear-gradient(90deg, var(--cyan), var(--purple));
-            transition: width 0.08s linear;
+            background: var(--cyan);
+            transition: width 0.08s linear, background-color 0.15s ease;
         }
 
         /* 道具狀態標籤 */
         .buff-row { display: flex; gap: 6px; margin-top: 6px; }
         .buff-pill {
-            font-size: 10px; font-weight: 900; padding: 3px 8px;
-            border-radius: 99px; letter-spacing: 1px; display: none;
-            backdrop-filter: blur(8px);
+            font-size: 10px; font-weight: 900; padding: 2px 8px;
+            letter-spacing: 1px; display: none;
+            background: var(--surface);
+            border: 1px solid var(--border);
         }
-        .buff-pill.shield { display: inline-block; background: rgba(0,255,157,0.2); border: 1px solid var(--green); color: var(--green); }
-        .buff-pill.magnet { display: inline-block; background: rgba(255,215,0,0.2); border: 1px solid var(--gold); color: var(--gold); }
+        .buff-pill.shield { display: inline-block; border-color: var(--green); color: var(--green); }
+        .buff-pill.magnet { display: inline-block; border-color: var(--gold); color: var(--gold); }
 
-        .hud-actions { display: flex; gap: 10px; pointer-events: auto; }
+        .hud-actions { display: flex; gap: 8px; pointer-events: auto; }
         .icon-btn {
             width: 44px; height: 44px;
-            border-radius: 12px;
             border: 1px solid var(--border);
-            background: var(--glass);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            color: var(--cyan);
+            background: var(--surface);
+            color: var(--text);
             display: flex; justify-content: center; align-items: center;
-            cursor: pointer; transition: 0.15s;
+            cursor: pointer; transition: border-color 0.12s, background-color 0.12s;
         }
-        .icon-btn:active { transform: scale(0.9); }
-        .icon-btn.muted { color: var(--magenta); border-color: rgba(255,0,85,0.5); }
-        .icon-btn svg { width: 20px; height: 20px; fill: currentColor; }
+        .icon-btn:active { background: var(--surface-2); border-color: var(--cyan); }
+        .icon-btn.muted { color: var(--magenta); border-color: var(--magenta); }
+        .icon-btn svg { width: 19px; height: 19px; fill: currentColor; }
 
-        /* 升級版街機螢幕把手 (Virtual Gamepad) */
+        /* 街機螢幕把手 (Virtual Gamepad) */
         #arcade-pad {
             position: fixed;
             bottom: 0; left: 0; right: 0;
-            padding: 0 max(20px, env(safe-area-inset-right)) max(22px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+            padding: 0 max(18px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
             display: none;
             justify-content: space-between;
             align-items: flex-end;
@@ -172,145 +178,137 @@
             pointer-events: none;
         }
 
-        /* 左側：3D 霓虹虛擬滑動搖桿 */
+        /* 左側：硬體滑動搖桿 */
         .joystick-base {
             pointer-events: auto;
-            width: 132px;
-            height: 76px;
-            border-radius: 40px;
-            background: linear-gradient(180deg, rgba(12, 20, 40, 0.72), rgba(4, 8, 18, 0.85));
-            border: 2px solid rgba(0, 240, 255, 0.4);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.65), inset 0 0 18px rgba(0, 240, 255, 0.12);
+            width: 148px;
+            height: 74px;
+            background: var(--surface);
+            border: 1.5px solid var(--border);
+            box-shadow: 0 6px 0 #030406, 0 14px 28px rgba(0, 0, 0, 0.72);
             position: relative;
             display: flex;
             align-items: center;
             justify-content: space-between;
             padding: 0 12px;
         }
-        .joy-arrow { color: rgba(0, 240, 255, 0.45); font-size: 18px; font-weight: 900; pointer-events: none; }
+        .joy-arrow { color: var(--muted); font-size: 13px; font-weight: 900; pointer-events: none; }
         .joystick-knob {
             position: absolute;
             top: 50%; left: 50%;
-            width: 56px; height: 56px;
-            border-radius: 50%;
+            width: 50px; height: 54px;
             transform: translate(-50%, -50%);
-            background: radial-gradient(circle at 35% 30%, #ffffff, #00f0ff 35%, #5b21b6 95%);
-            border: 2px solid #fff;
-            box-shadow: 0 0 22px rgba(0, 240, 255, 0.75), inset 0 -4px 8px rgba(0, 0, 0, 0.4);
-            transition: transform 0.08s ease-out;
+            background: var(--surface-2);
+            border: 1.5px solid var(--cyan);
+            box-shadow: inset 0 0 0 1px rgba(24, 224, 255, 0.25);
+            transition: transform 0.07s ease-out;
             pointer-events: none;
         }
 
-        /* 右側：街機發光動作鍵 */
+        /* 右側：實體街機按鍵 */
         .action-cluster {
             pointer-events: auto;
             display: flex;
-            gap: 14px;
+            gap: 12px;
             align-items: flex-end;
         }
         .arcade-btn {
-            border-radius: 50%;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
+            gap: 2px;
             font-weight: 900;
             letter-spacing: 1px;
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.65), inset 0 2px 6px rgba(255, 255, 255, 0.35);
-            transition: transform 0.08s, box-shadow 0.12s;
+            background: var(--surface);
+            box-shadow: 0 6px 0 #030406, 0 12px 24px rgba(0, 0, 0, 0.72);
+            transition: transform 0.06s ease, box-shadow 0.06s ease, background-color 0.08s ease;
             position: relative;
         }
         .arcade-btn.jump {
-            width: 82px; height: 82px;
-            background: radial-gradient(circle at 30% 25%, rgba(0, 240, 255, 0.55), rgba(0, 90, 140, 0.72));
-            border: 2.5px solid var(--cyan);
-            color: #fff;
-            font-size: 13px;
-            text-shadow: 0 0 10px var(--cyan);
+            width: 82px; height: 74px;
+            border: 1.5px solid var(--cyan);
+            color: var(--cyan);
+            font-size: 11px;
         }
         .arcade-btn.dash {
-            width: 72px; height: 72px;
-            margin-bottom: 14px;
-            background: radial-gradient(circle at 30% 25%, rgba(190, 75, 255, 0.6), rgba(75, 0, 130, 0.78));
-            border: 2.5px solid #e082ff;
-            color: #fff;
-            font-size: 12px;
-            text-shadow: 0 0 10px #d946ef;
+            width: 78px; height: 70px;
+            margin-bottom: 10px;
+            border: 1.5px solid var(--border);
+            color: var(--muted);
+            font-size: 11px;
         }
         .arcade-btn.dash.ready {
-            box-shadow: 0 0 24px rgba(192, 132, 252, 0.8), inset 0 2px 6px rgba(255, 255, 255, 0.5);
+            border-color: var(--amber);
+            color: var(--amber);
         }
         .arcade-btn:active, .arcade-btn.active {
-            transform: scale(0.88) translateY(3px);
+            transform: translateY(5px);
+            box-shadow: 0 1px 0 #030406;
+            background: var(--surface-2);
         }
-        .arcade-btn svg { width: 24px; height: 24px; fill: currentColor; }
+        .arcade-btn svg { width: 20px; height: 20px; fill: currentColor; }
 
         /* 覆蓋層與面板 */
         .overlay {
             position: fixed; inset: 0; z-index: 50;
             display: flex; justify-content: center; align-items: center;
-            padding: 20px;
-            background: radial-gradient(circle at center, rgba(12, 6, 32, 0.55), rgba(2, 3, 10, 0.9));
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
+            padding: 18px;
+            background: rgba(6, 8, 12, 0.86);
         }
         .panel {
-            width: 100%; max-width: 440px; max-height: 90dvh; overflow-y: auto;
-            background: var(--glass);
+            width: 100%; max-width: 430px; max-height: 90dvh; overflow-y: auto;
+            background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 24px;
-            padding: 28px 24px;
+            padding: 26px 22px;
             text-align: center;
-            box-shadow: 0 24px 70px rgba(0,0,0,0.8), inset 0 0 36px rgba(0,240,255,0.08);
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.88);
         }
         .game-logo {
-            width: 82px; height: 82px; margin: 0 auto 12px; display: block;
-            filter: drop-shadow(0 0 20px rgba(0,240,255,0.7));
+            width: 74px; height: 74px; margin: 0 auto 12px; display: block;
+            border: 1px solid var(--border);
+            background: var(--bg);
         }
         h1.title {
-            font-size: clamp(26px, 6.2vw, 35px);
+            font-size: clamp(24px, 5.8vw, 32px);
             font-weight: 900; letter-spacing: 3px;
-            background: linear-gradient(90deg, #fff, var(--cyan), #c084fc);
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            color: var(--text);
             margin-bottom: 4px;
         }
-        .subtitle { font-size: 11px; color: #94a3b8; letter-spacing: 2.5px; margin-bottom: 22px; }
+        .subtitle { font-size: 11px; color: var(--muted); letter-spacing: 2.5px; margin-bottom: 20px; }
 
         .btn-primary {
-            width: 100%; padding: 15px; border: none; border-radius: 14px;
-            background: linear-gradient(135deg, var(--cyan), var(--purple));
-            color: #03040a; font-family: inherit; font-size: 16px; font-weight: 900;
+            width: 100%; padding: 14px; border: 1px solid var(--cyan);
+            background: var(--cyan);
+            color: var(--bg); font-family: inherit; font-size: 15px; font-weight: 900;
             letter-spacing: 2px; cursor: pointer;
-            box-shadow: 0 0 26px rgba(0,240,255,0.45);
-            transition: 0.18s; margin-top: 10px;
+            transition: background-color 0.12s, transform 0.08s; margin-top: 10px;
         }
-        .btn-primary:active { transform: scale(0.96); }
+        .btn-primary:active { transform: translateY(2px); background: #6ceaff; }
 
         .btn-secondary {
-            width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 14px;
-            background: rgba(255,255,255,0.05); color: #e2e8f0;
-            font-family: inherit; font-size: 14px; font-weight: 700; letter-spacing: 1.5px;
-            cursor: pointer; margin-top: 10px; transition: 0.18s;
+            width: 100%; padding: 12px; border: 1px solid var(--border);
+            background: var(--bg); color: var(--text);
+            font-family: inherit; font-size: 13px; font-weight: 700; letter-spacing: 1.5px;
+            cursor: pointer; margin-top: 10px; transition: border-color 0.12s, background-color 0.12s;
         }
-        .btn-secondary:active { background: rgba(0,240,255,0.16); }
+        .btn-secondary:active { background: var(--surface-2); border-color: var(--cyan); }
 
         .hint-box {
-            margin-top: 16px; padding: 10px; border-radius: 12px;
-            background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.08);
-            font-size: 11px; color: #94a3b8; line-height: 1.65;
+            margin-top: 16px; padding: 10px 12px;
+            background: var(--bg); border-left: 2px solid var(--cyan);
+            font-size: 11px; color: var(--muted); line-height: 1.7; text-align: left;
         }
-        .skin-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0; }
-        .skin-card { aspect-ratio: 1; border-radius: 12px; border: 2px solid rgba(255,255,255,0.2); cursor: pointer; transition: 0.15s; }
-        .skin-card:hover { border-color: var(--cyan); transform: scale(1.06); }
+        .hint-box b { color: var(--text); }
+        .skin-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 12px; }
+        .skin-card { aspect-ratio: 1; border: 1px solid var(--border); cursor: pointer; transition: border-color 0.12s, transform 0.12s; }
+        .skin-card:hover { border-color: var(--cyan); transform: translateY(-2px); }
+        .skin-card.selected { border: 2px solid var(--cyan); }
 
-        .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0; }
-        .stat-card { background: rgba(0,0,0,0.42); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 12px; }
-        .stat-label { font-size: 10px; color: #94a3b8; letter-spacing: 1px; }
-        .stat-val { font-size: 24px; font-weight: 900; color: var(--cyan); margin-top: 4px; }
+        .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0 10px; }
+        .stat-card { background: var(--bg); border: 1px solid var(--border); padding: 12px; text-align: left; }
+        .stat-label { font-size: 10px; color: var(--muted); letter-spacing: 1px; }
+        .stat-val { font-size: 23px; font-weight: 900; color: var(--cyan); margin-top: 4px; font-variant-numeric: tabular-nums; }
 
         .hidden { display: none !important; }
     </style>
@@ -348,9 +346,9 @@
     <!-- 升級版街機螢幕把手 -->
     <div id="arcade-pad">
         <div class="joystick-base" id="joystick">
-            <span class="joy-arrow">◀</span>
+            <span class="joy-arrow">L</span>
             <div class="joystick-knob" id="joy-knob"></div>
-            <span class="joy-arrow">▶</span>
+            <span class="joy-arrow">R</span>
         </div>
         <div class="action-cluster">
             <button class="arcade-btn dash" id="btn-dash">
@@ -368,24 +366,18 @@
     <div id="start-screen" class="overlay">
         <div class="panel">
             <svg class="game-logo" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
-                <defs>
-                    <linearGradient id="lg" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stop-color="#00f0ff"/>
-                        <stop offset="100%" stop-color="#9d4edd"/>
-                    </linearGradient>
-                </defs>
-                <rect width="512" height="512" rx="112" fill="#04050e"/>
-                <rect x="22" y="22" width="468" height="468" rx="94" fill="none" stroke="url(#lg)" stroke-width="18"/>
-                <polygon points="256,88 400,172 400,340 256,424 112,340 112,172" fill="none" stroke="#00f0ff" stroke-width="20"/>
-                <rect x="194" y="194" width="124" height="124" rx="18" fill="url(#lg)" transform="rotate(45 256 256)"/>
+                <rect width="512" height="512" fill="#06080c"/>
+                <rect x="30" y="30" width="452" height="452" fill="none" stroke="#18e0ff" stroke-width="20"/>
+                <polygon points="256,96 392,176 392,336 256,416 120,336 120,176" fill="none" stroke="#ffb020" stroke-width="18"/>
+                <rect x="198" y="198" width="116" height="116" fill="#18e0ff" transform="rotate(45 256 256)"/>
             </svg>
             <h1 class="title">量子方程 2046</h1>
-            <div class="subtitle">FRX ULTIMATE ARCADE EDITION</div>
+            <div class="subtitle">FRX HARDWARE ARCADE EDITION</div>
             <button class="btn-primary" onclick="startGame()">展開量子穿梭</button>
             <button class="btn-secondary" onclick="openSkinFromStart()">自定義方塊外觀</button>
             <div class="hint-box">
                 電腦：<b>← / →</b> 切軌 ｜ <b>空白鍵 / ↑</b> 跳躍 ｜ <b>Shift</b> 衝刺破壞<br>
-                手機：左側<b>滑動搖桿</b>切軌 ｜ 右側<b>街機圓鍵</b>跳躍與衝刺
+                手機：左側<b>滑動搖桿</b>切軌 ｜ 右側<b>街機按鍵</b>跳躍與衝刺
             </div>
         </div>
     </div>
@@ -393,12 +385,12 @@
     <!-- 暫停與外觀選單 -->
     <div id="pause-screen" class="overlay hidden">
         <div class="panel">
-            <h2 style="color:var(--cyan); letter-spacing:2px; margin-bottom:6px;">系統暫停</h2>
-            <div class="subtitle" style="margin-bottom:14px;">SKIN & CUSTOMIZATION</div>
-            <div style="text-align:left; font-size:12px; color:#cbd5e1;">極緻幻彩漸層</div>
+            <h2 style="color:var(--cyan); letter-spacing:2px; margin-bottom:4px;">系統暫停</h2>
+            <div class="subtitle" style="margin-bottom:12px;">SKIN & CUSTOMIZATION</div>
+            <div style="text-align:left; font-size:11px; color:var(--muted); letter-spacing:1px;">預設配色板</div>
             <div class="skin-grid" id="grad-list"></div>
-            <div style="display:flex; justify-content:space-between; align-items:center; margin:12px 0; font-size:12px; color:#cbd5e1;">
-                <label>核心顏色 <input type="color" value="#00f0ff" onchange="setCustomColor(this.value)" style="vertical-align:middle; background:none; border:none; width:36px; height:28px; cursor:pointer;"></label>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin:12px 0; font-size:12px; color:var(--muted);">
+                <label>核心顏色 <input type="color" id="skin-color-input" value="#18e0ff" onchange="setCustomColor(this.value)" style="vertical-align:middle; background:var(--bg); border:1px solid var(--border); width:38px; height:28px; cursor:pointer;"></label>
                 <label class="btn-secondary" style="width:auto; margin:0; padding:8px 12px; font-size:12px;">
                     上傳貼圖 <input type="file" accept="image/*" onchange="uploadImage(this)" hidden>
                 </label>
@@ -411,10 +403,12 @@
     <!-- 結算畫面 -->
     <div id="gameover-screen" class="overlay hidden">
         <div class="panel">
-            <h2 style="color:var(--magenta); font-size:28px; letter-spacing:3px; text-shadow:0 0 18px rgba(255,0,85,0.6);">連線中斷</h2>
+            <h2 style="color:var(--magenta); font-size:26px; letter-spacing:3px;">連線中斷</h2>
             <div class="result-grid">
                 <div class="stat-card"><div class="stat-label">本次積分</div><div class="stat-val" id="final-score">0</div></div>
                 <div class="stat-card"><div class="stat-label">歷史最高</div><div class="stat-val" id="final-best" style="color:var(--gold);">0</div></div>
+                <div class="stat-card"><div class="stat-label">撞碎障礙</div><div class="stat-val" id="final-smashed" style="color:var(--amber);">0</div></div>
+                <div class="stat-card"><div class="stat-label">最高連擊</div><div class="stat-val" id="final-combo" style="color:var(--green);">0</div></div>
             </div>
             <button class="btn-primary" onclick="restartGame()">再次挑戰</button>
             <button class="btn-secondary" onclick="backToMenu()">返回主選單</button>
@@ -426,18 +420,16 @@
         (function genIcon() {
             const c = document.createElement('canvas'); c.width = 180; c.height = 180;
             const x = c.getContext('2d');
-            x.fillStyle = '#04050e'; x.fillRect(0, 0, 180, 180);
-            const g = x.createLinearGradient(0, 0, 180, 180);
-            g.addColorStop(0, '#00f0ff'); g.addColorStop(1, '#9d4edd');
-            x.strokeStyle = g; x.lineWidth = 8; x.strokeRect(14, 14, 152, 152);
+            x.fillStyle = '#06080c'; x.fillRect(0, 0, 180, 180);
+            x.strokeStyle = '#18e0ff'; x.lineWidth = 8; x.strokeRect(14, 14, 152, 152);
             x.beginPath();
             for (let i = 0; i < 6; i++) {
                 const a = Math.PI / 3 * i - Math.PI / 2;
                 i === 0 ? x.moveTo(90 + 52 * Math.cos(a), 90 + 52 * Math.sin(a)) : x.lineTo(90 + 52 * Math.cos(a), 90 + 52 * Math.sin(a));
             }
-            x.closePath(); x.strokeStyle = '#00f0ff'; x.lineWidth = 7; x.stroke();
+            x.closePath(); x.strokeStyle = '#ffb020'; x.lineWidth = 7; x.stroke();
             x.save(); x.translate(90, 90); x.rotate(Math.PI / 4);
-            x.fillStyle = g; x.fillRect(-24, -24, 48, 48); x.restore();
+            x.fillStyle = '#18e0ff'; x.fillRect(-22, -22, 44, 44); x.restore();
             document.getElementById('apple-icon').href = c.toDataURL('image/png');
         })();
 
@@ -487,57 +479,59 @@
         }
         function stopBGM() { if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; } }
 
-        function showToast(msg, color = '#ffd700') {
+        function showToast(msg, color = '#ffb020') {
             const el = document.getElementById('toast');
-            el.innerText = msg; el.style.color = color;
+            el.innerText = msg; el.style.color = color; el.style.borderColor = color;
             el.classList.add('show');
             clearTimeout(el._t);
             el._t = setTimeout(() => el.classList.remove('show'), 950);
         }
 
-        /* 遊戲核心變數與 Three.js 電影級場景 */
-        let scene, camera, renderer, player, playerEdges, shieldRing, gridHelper, playerLight, starGeo, sunMesh;
+        /* 遊戲核心變數與 Three.js 場景 */
+        let scene, camera, renderer, player, playerEdges, shieldRing, gridHelper, playerLight, starGeo, sunMesh, rails = [];
         let gates = [], obstacles = [], orbs = [], powerups = [], trails = [], explosions = [];
         let gameState = 'START', openedFromStart = false;
         let score = 0, bestScore = parseInt(localStorage.getItem('frx_qe_best') || '0', 10);
-        let combo = 0, dashEnergy = 100, isDashing = false, dashEnd = 0, shakeTime = 0;
+        let combo = 0, maxCombo = 0, smashedCount = 0, comboDecayAt = 0;
+        let dashEnergy = 100, isDashing = false, dashEnd = 0, shakeTime = 0;
         let hasShield = false, magnetEnd = 0, themeIdx = -1;
         let lane = 0; const LANES = [-2.6, 0, 2.6];
         let playerY = 0.5, vy = 0, isGrounded = true, targetRotX = 0;
         let baseSpeed = 0.78, spawnTimer = 0, lastFrame = performance.now();
 
         const THEMES = [
-            { bg: 0x02030a, fog: 0x02030a, main: 0x00f0ff, accent: 0x9d4edd, name: '量子青藍' },
-            { bg: 0x080214, fog: 0x080214, main: 0xd946ef, accent: 0x00f0ff, name: '超載幻紫' },
-            { bg: 0x120208, fog: 0x120208, main: 0xff2a6d, accent: 0xffd700, name: '終極赤核' }
+            { bg: 0x06080c, fog: 0x06080c, main: 0x18e0ff, accent: 0x253042, name: '量子青藍' },
+            { bg: 0x090710, fog: 0x090710, main: 0xd946ef, accent: 0x3b2868, name: '超載幻紫' },
+            { bg: 0x0e0609, fog: 0x0e0609, main: 0xff2e63, accent: 0x5c1d2e, name: '終極赤核' }
         ];
         const GRADIENTS = [
-            ['#00f0ff', '#9d4edd'], ['#ff007f', '#7928ca'], ['#00f2fe', '#4facfe'],
-            ['#f093fb', '#f5576c'], ['#ffe600', '#ff3366'], ['#00ff9d', '#00b8ff']
+            ['#18e0ff', '#0f766e'], ['#ff2e63', '#7c2d12'], ['#10e89a', '#1e3a8a'],
+            ['#f59e0b', '#991b1b'], ['#e2e8f0', '#334155'], ['#38bdf8', '#4338ca']
         ];
         const isTouchDevice = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
 
         initThree();
         renderGradients();
+        loadSavedSkin();
         document.getElementById('ui-best').innerText = bestScore;
 
         function initThree() {
             scene = new THREE.Scene();
-            scene.background = new THREE.Color(0x02030a);
-            scene.fog = new THREE.FogExp2(0x02030a, 0.015);
+            scene.background = new THREE.Color(0x06080c);
+            scene.fog = new THREE.FogExp2(0x06080c, 0.0155);
 
             camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 320);
             renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
             renderer.setSize(window.innerWidth, window.innerHeight);
             renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
             renderer.toneMapping = THREE.ACESFilmicToneMapping;
-            renderer.toneMappingExposure = 1.3;
+            renderer.toneMappingExposure = 1.2;
             document.getElementById('canvas-container').appendChild(renderer.domElement);
 
-            // 遠景賽博能量太陽
+            // 遠景硬體光環（取代誇張日落漸層）
             sunMesh = new THREE.Mesh(
-                new THREE.CircleGeometry(28, 48),
-                new THREE.MeshBasicMaterial({ color: 0x9d4edd, transparent: true, opacity: 0.45 })
+                new THREE.RingGeometry(21, 22.6, 64),
+                new THREE.MeshBasicMaterial({ color: 0x253042, side: THREE.DoubleSide, transparent: true, opacity: 0.65 })
             );
             sunMesh.position.set(0, 14, -155);
             scene.add(sunMesh);
@@ -545,40 +539,40 @@
             // 高質感反光地面
             const floor = new THREE.Mesh(
                 new THREE.PlaneGeometry(50, 260),
-                new THREE.MeshStandardMaterial({ color: 0x050712, roughness: 0.18, metalness: 0.9 })
+                new THREE.MeshStandardMaterial({ color: 0x080b10, roughness: 0.24, metalness: 0.88 })
             );
             floor.rotation.x = -Math.PI / 2; floor.position.z = -100;
             scene.add(floor);
 
-            gridHelper = new THREE.GridHelper(220, 55, 0x00f0ff, 0x1e1348);
+            gridHelper = new THREE.GridHelper(220, 55, 0x18e0ff, 0x1a2230);
             gridHelper.position.set(0, 0.02, -90);
             scene.add(gridHelper);
 
             // 賽道邊界光柱與分隔線
             [-4.3, 4.3].forEach(x => {
                 const rail = new THREE.Mesh(
-                    new THREE.BoxGeometry(0.18, 0.22, 220),
-                    new THREE.MeshStandardMaterial({ color: 0x00f0ff, emissive: 0x00f0ff, emissiveIntensity: 1.4 })
+                    new THREE.BoxGeometry(0.18, 0.2, 220),
+                    new THREE.MeshStandardMaterial({ color: 0x18e0ff, emissive: 0x18e0ff, emissiveIntensity: 1.15 })
                 );
-                rail.position.set(x, 0.11, -90);
-                scene.add(rail);
+                rail.position.set(x, 0.1, -90);
+                scene.add(rail); rails.push(rail);
             });
             [-1.3, 1.3].forEach(x => {
                 const div = new THREE.Mesh(
                     new THREE.BoxGeometry(0.04, 0.02, 220),
-                    new THREE.MeshBasicMaterial({ color: 0x9d4edd, transparent: true, opacity: 0.5 })
+                    new THREE.MeshBasicMaterial({ color: 0x334155, transparent: true, opacity: 0.65 })
                 );
                 div.position.set(x, 0.03, -90);
                 scene.add(div);
             });
 
-            // 電影感霓虹隧道拱門
+            // 賽道龍門框
             for (let i = 0; i < 9; i++) {
                 const arch = new THREE.Mesh(
-                    new THREE.TorusGeometry(9.5, 0.12, 8, 4, Math.PI),
-                    new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0x00f0ff : 0x9d4edd, transparent: true, opacity: 0.45 })
+                    new THREE.BoxGeometry(9.6, 0.12, 0.28),
+                    new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0x18e0ff : 0x334155, transparent: true, opacity: 0.55 })
                 );
-                arch.position.set(0, 0, -i * 18);
+                arch.position.set(0, 5.2, -i * 18);
                 scene.add(arch);
                 gates.push(arch);
             }
@@ -592,16 +586,16 @@
             }
             starGeo = new THREE.BufferGeometry();
             starGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-            scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0x00f0ff, size: 0.35, transparent: true, opacity: 0.75 })));
+            scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0x94a3b8, size: 0.3, transparent: true, opacity: 0.7 })));
 
             // 玩家量子方塊 + 金屬發光線框 + 護盾光環
             const pGeo = new THREE.BoxGeometry(0.95, 0.95, 0.95);
             player = new THREE.Mesh(pGeo, new THREE.MeshStandardMaterial({
-                color: 0x00f0ff, emissive: 0x9d4edd, emissiveIntensity: 0.9, roughness: 0.12, metalness: 0.7
+                color: 0x18e0ff, emissive: 0x0e7490, emissiveIntensity: 0.85, roughness: 0.16, metalness: 0.75
             }));
             playerEdges = new THREE.LineSegments(
                 new THREE.EdgesGeometry(pGeo),
-                new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9 })
+                new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.92 })
             );
             player.add(playerEdges);
             player.position.set(0, 0.5, 0);
@@ -609,17 +603,17 @@
 
             shieldRing = new THREE.Mesh(
                 new THREE.TorusGeometry(0.95, 0.06, 12, 32),
-                new THREE.MeshBasicMaterial({ color: 0x00ff9d, transparent: true, opacity: 0 })
+                new THREE.MeshBasicMaterial({ color: 0x10e89a, transparent: true, opacity: 0 })
             );
             shieldRing.rotation.x = Math.PI / 2;
             scene.add(shieldRing);
 
-            // 豐富燈光
-            scene.add(new THREE.AmbientLight(0xffffff, 0.6));
-            const dir = new THREE.DirectionalLight(0x00f0ff, 1.3);
+            // 燈光
+            scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+            const dir = new THREE.DirectionalLight(0xe2e8f0, 1.2);
             dir.position.set(8, 18, 12);
             scene.add(dir);
-            playerLight = new THREE.PointLight(0x00f0ff, 3, 20);
+            playerLight = new THREE.PointLight(0x18e0ff, 2.6, 20);
             scene.add(playerLight);
 
             bindEvents();
@@ -660,7 +654,7 @@
             const joyMove = e => {
                 if (!joyActive) return;
                 const cx = (e.touches ? e.touches[0].clientX : e.clientX);
-                const dx = Math.max(-36, Math.min(36, cx - startX));
+                const dx = Math.max(-40, Math.min(40, cx - startX));
                 knob.style.transform = `translate(calc(-50% + ${dx}px), -50%)`;
                 const step = dx < -18 ? -1 : (dx > 18 ? 1 : 0);
                 if (step !== 0 && step !== lastLaneStep) {
@@ -679,7 +673,7 @@
             window.addEventListener('mousemove', joyMove);
             window.addEventListener('mouseup', joyEnd);
 
-            // 右側街機圓鍵
+            // 右側街機按鍵
             const bindBtn = (id, fn) => {
                 const el = document.getElementById(id);
                 const fire = e => {
@@ -711,11 +705,12 @@
             dashEnd = performance.now() + 1000;
             document.getElementById('fx-vignette').classList.add('dashing');
             playTone('sawtooth', 140, 560, 0.26, 0.12);
-            showToast('超載衝刺!', '#c084fc');
+            showToast('超載衝刺!', '#ffb020');
         }
 
         function spawnExplosion(pos, colorHex) {
             for (let i = 0; i < 14; i++) {
+                if (explosions.length > 90) { const old = explosions.shift(); scene.remove(old.mesh); }
                 const shard = new THREE.Mesh(
                     new THREE.BoxGeometry(0.28, 0.28, 0.28),
                     new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 1 })
@@ -775,7 +770,8 @@
             trails.forEach(t => scene.remove(t));
             explosions.forEach(e => scene.remove(e.mesh));
             obstacles = []; orbs = []; powerups = []; trails = []; explosions = [];
-            score = 0; combo = 0; dashEnergy = 100; isDashing = false;
+            score = 0; combo = 0; maxCombo = 0; smashedCount = 0; comboDecayAt = 0;
+            dashEnergy = 100; isDashing = false;
             hasShield = false; magnetEnd = 0; themeIdx = -1;
             lane = 0; playerY = 0.5; vy = 0; isGrounded = true; targetRotX = 0;
             player.position.set(0, 0.5, 0); player.rotation.set(0, 0, 0);
@@ -790,6 +786,7 @@
             scene.background.setHex(t.bg);
             scene.fog.color.setHex(t.fog);
             sunMesh.material.color.setHex(t.accent);
+            rails.forEach(r => { r.material.color.setHex(t.main); r.material.emissive.setHex(t.main); });
         }
 
         function spawnWave() {
@@ -797,7 +794,7 @@
             if (Math.random() < 0.36) {
                 const mesh = new THREE.Mesh(
                     new THREE.BoxGeometry(2.2, 0.85, 0.55),
-                    new THREE.MeshStandardMaterial({ color: 0xff0055, emissive: 0xff0055, emissiveIntensity: 1.1 })
+                    new THREE.MeshStandardMaterial({ color: 0xff2e63, emissive: 0xff2e63, emissiveIntensity: 1.05 })
                 );
                 mesh.position.set(LANES[order[0]], 0.45, -115);
                 scene.add(mesh); obstacles.push({ mesh, type: 'low' });
@@ -806,7 +803,7 @@
                 for (let i = 0; i < count; i++) {
                     const mesh = new THREE.Mesh(
                         new THREE.BoxGeometry(1.45, 2.3, 1.45),
-                        new THREE.MeshStandardMaterial({ color: 0xff0055, emissive: 0xff0055, emissiveIntensity: 0.95, roughness: 0.15 })
+                        new THREE.MeshStandardMaterial({ color: 0xff2e63, emissive: 0xff2e63, emissiveIntensity: 0.92, roughness: 0.16 })
                     );
                     mesh.position.set(LANES[order[i]], 1.15, -115);
                     scene.add(mesh); obstacles.push({ mesh, type: 'tall' });
@@ -816,16 +813,16 @@
             if (Math.random() < 0.72) {
                 const orb = new THREE.Mesh(
                     new THREE.OctahedronGeometry(0.4, 0),
-                    new THREE.MeshStandardMaterial({ color: 0xffd700, emissive: 0xffaa00, emissiveIntensity: 1.3 })
+                    new THREE.MeshStandardMaterial({ color: 0xffb020, emissive: 0xd97706, emissiveIntensity: 1.25 })
                 );
                 orb.position.set(LANES[order[2]], Math.random() < 0.3 ? 1.8 : 0.75, -115);
                 scene.add(orb); orbs.push(orb);
             } else if (Math.random() < 0.18) {
                 const type = Math.random() < 0.5 ? 'shield' : 'magnet';
-                const col = type === 'shield' ? 0x00ff9d : 0xffd700;
+                const col = type === 'shield' ? 0x10e89a : 0xffb020;
                 const mesh = new THREE.Mesh(
                     new THREE.IcosahedronGeometry(0.5, 0),
-                    new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 1.4 })
+                    new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 1.3 })
                 );
                 mesh.position.set(LANES[order[2]], 0.95, -115);
                 scene.add(mesh); powerups.push({ mesh, type });
@@ -836,7 +833,9 @@
             document.getElementById('ui-score').innerText = Math.floor(score);
             document.getElementById('ui-best').innerText = bestScore;
             document.getElementById('ui-combo').innerText = combo >= 2 ? `COMBO x${combo}` : '';
-            document.getElementById('dash-bar-fill').style.width = `${dashEnergy}%`;
+            const fill = document.getElementById('dash-bar-fill');
+            fill.style.width = `${dashEnergy}%`;
+            fill.style.backgroundColor = isDashing ? '#ffb020' : '#18e0ff';
             document.getElementById('btn-dash').classList.toggle('ready', dashEnergy >= 35);
             document.getElementById('buff-shield').className = hasShield ? 'buff-pill shield' : 'buff-pill';
             document.getElementById('buff-magnet').className = performance.now() < magnetEnd ? 'buff-pill magnet' : 'buff-pill';
@@ -844,12 +843,14 @@
 
         function triggerGameOver() {
             gameState = 'GAMEOVER'; stopBGM(); playCrash(); shakeTime = 20;
-            spawnExplosion(player.position, 0x00f0ff);
+            spawnExplosion(player.position, 0x18e0ff);
             document.getElementById('fx-vignette').classList.remove('dashing');
             const final = Math.floor(score);
             if (final > bestScore) { bestScore = final; localStorage.setItem('frx_qe_best', String(bestScore)); }
             document.getElementById('final-score').innerText = final;
             document.getElementById('final-best').innerText = bestScore;
+            document.getElementById('final-smashed').innerText = smashedCount;
+            document.getElementById('final-combo').innerText = `x${Math.max(1, maxCombo)}`;
             document.getElementById('hud').style.display = 'none';
             document.getElementById('arcade-pad').style.display = 'none';
             document.getElementById('gameover-screen').classList.remove('hidden');
@@ -874,11 +875,11 @@
 
             if (gameState !== 'PLAYING') {
                 if (gameState === 'START') {
-                    camera.position.set(Math.sin(now * 0.0005) * 6, 4.8 + Math.cos(now * 0.0008) * 0.4, 10);
+                    camera.position.set(Math.sin(now * 0.0005) * 5.2, 4.7 + Math.cos(now * 0.0008) * 0.35, 9.8);
                     camera.lookAt(0, 1, -14);
                     player.rotation.y += 0.015 * dt;
                 } else if (shakeTime > 0) {
-                    shakeTime -= dt; camera.position.x += (Math.random() - 0.5) * 0.45;
+                    shakeTime -= dt; camera.position.x += (Math.random() - 0.5) * 0.42;
                 }
                 renderer.render(scene, camera); return;
             }
@@ -887,12 +888,13 @@
                 isDashing = false;
                 document.getElementById('fx-vignette').classList.remove('dashing');
             }
+            if (combo > 0 && now > comboDecayAt) combo = 0;
 
             const speed = (baseSpeed + Math.min(score * 0.00055, 0.72)) * (isDashing ? 1.85 : 1);
             score += speed * dt * (isDashing ? 2.5 : 1.0);
             dashEnergy = Math.min(100, dashEnergy + (isDashing ? 0 : 0.16 * dt));
 
-            // 隨分數切換賽博光影主題
+            // 隨分數切換賽道主題
             if (score > 1600) applyTheme(2);
             else if (score > 700) applyTheme(1);
             else applyTheme(0);
@@ -910,10 +912,10 @@
             shieldRing.rotation.z += 0.06 * dt;
 
             playerLight.position.set(player.position.x, player.position.y + 1.2, player.position.z + 1);
-            playerLight.color.setHex(isDashing ? 0xc084fc : (hasShield ? 0x00ff9d : 0x00f0ff));
+            playerLight.color.setHex(isDashing ? 0xffb020 : (hasShield ? 0x10e89a : 0x18e0ff));
 
-            // 電影級動態視野 + 輕微震動
-            camera.fov = THREE.MathUtils.lerp(camera.fov, isDashing ? 88 : 68, 0.12 * dt);
+            // 動態視野 + 輕微震動
+            camera.fov = THREE.MathUtils.lerp(camera.fov, isDashing ? 86 : 68, 0.12 * dt);
             camera.updateProjectionMatrix();
             camera.position.x = THREE.MathUtils.lerp(camera.position.x, player.position.x * 0.45, 0.1 * dt);
             camera.position.y = THREE.MathUtils.lerp(camera.position.y, 4.5 + (playerY - 0.5) * 0.32, 0.1 * dt);
@@ -921,7 +923,7 @@
             if (shakeTime > 0) { shakeTime -= dt; camera.position.x += (Math.random() - 0.5) * 0.25; }
             camera.lookAt(player.position.x * 0.2, 1.0, -16);
 
-            // 捲動隧道拱門、網格與星空
+            // 捲動龍門框、網格與星空
             gridHelper.position.z = ((gridHelper.position.z + speed * dt) % 4) - 90;
             gates.forEach(g => { g.position.z += speed * dt; if (g.position.z > 10) g.position.z -= 162; });
             const sp = starGeo.attributes.position.array;
@@ -929,10 +931,10 @@
             starGeo.attributes.position.needsUpdate = true;
 
             // 動態拖尾殘影
-            if (Math.random() > 0.22) {
+            if (Math.random() > 0.22 && trails.length < 32) {
                 const t = new THREE.Mesh(
                     new THREE.BoxGeometry(0.86, 0.86, 0.86),
-                    new THREE.MeshBasicMaterial({ color: isDashing ? 0xc084fc : (player.material.emissive || 0x00f0ff), transparent: true, opacity: isDashing ? 0.6 : 0.32 })
+                    new THREE.MeshBasicMaterial({ color: isDashing ? 0xffb020 : (player.material.emissive || 0x18e0ff), transparent: true, opacity: isDashing ? 0.55 : 0.28 })
                 );
                 t.position.copy(player.position); t.rotation.copy(player.rotation);
                 scene.add(t); trails.push(t);
@@ -953,15 +955,17 @@
                 if (Math.abs(player.position.x - o.mesh.position.x) < 0.88 && Math.abs(player.position.z - o.mesh.position.z) < 0.88) {
                     if (player.position.y < (o.type === 'low' ? 1.05 : 2.35)) {
                         if (isDashing) {
-                            score += 60; combo++; shakeTime = 6;
-                            spawnExplosion(o.mesh.position, 0xff0055);
+                            score += 60; combo++; smashedCount++; comboDecayAt = now + 3800;
+                            if (combo > maxCombo) maxCombo = combo;
+                            shakeTime = 6;
+                            spawnExplosion(o.mesh.position, 0xff2e63);
                             playTone('square', 420, 960, 0.09, 0.11);
                             scene.remove(o.mesh); obstacles.splice(i, 1); continue;
                         } else if (hasShield) {
                             hasShield = false; shakeTime = 8;
-                            spawnExplosion(o.mesh.position, 0x00ff9d);
+                            spawnExplosion(o.mesh.position, 0x10e89a);
                             playTone('triangle', 500, 200, 0.2, 0.14);
-                            showToast('護盾抵消!', '#00ff9d');
+                            showToast('護盾抵消!', '#10e89a');
                             scene.remove(o.mesh); obstacles.splice(i, 1); continue;
                         } else { triggerGameOver(); return; }
                     }
@@ -977,7 +981,9 @@
                     orb.position.lerp(player.position, 0.18 * dt);
                 }
                 if (orb.position.distanceTo(player.position) < 1.35) {
-                    combo++; score += 35 + combo * 5; dashEnergy = Math.min(100, dashEnergy + 22);
+                    combo++; comboDecayAt = now + 3800;
+                    if (combo > maxCombo) maxCombo = combo;
+                    score += 35 + combo * 5; dashEnergy = Math.min(100, dashEnergy + 22);
                     playTone('sine', 680, 1280, 0.09, 0.09);
                     scene.remove(orb); orbs.splice(i, 1); continue;
                 }
@@ -988,8 +994,8 @@
             for (let i = powerups.length - 1; i >= 0; i--) {
                 const p = powerups[i]; p.mesh.position.z += speed * dt; p.mesh.rotation.y += 0.07 * dt;
                 if (p.mesh.position.distanceTo(player.position) < 1.45) {
-                    if (p.type === 'shield') { hasShield = true; showToast('獲得能量護盾!', '#00ff9d'); }
-                    else { magnetEnd = now + 7000; showToast('啟動晶體磁鐵!', '#ffd700'); }
+                    if (p.type === 'shield') { hasShield = true; showToast('獲得能量護盾!', '#10e89a'); }
+                    else { magnetEnd = now + 7000; showToast('啟動晶體磁鐵!', '#ffd166'); }
                     playTone('sine', 520, 1040, 0.18, 0.12);
                     scene.remove(p.mesh); powerups.splice(i, 1); continue;
                 }
@@ -1002,7 +1008,10 @@
 
         /* 造型自定義系統 */
         function setCustomColor(hex) {
-            player.material = new THREE.MeshStandardMaterial({ color: hex, emissive: hex, emissiveIntensity: 0.85, roughness: 0.12, metalness: 0.7 });
+            localStorage.setItem('frx_qe_skin_color', hex);
+            document.getElementById('skin-color-input').value = hex;
+            player.material = new THREE.MeshStandardMaterial({ color: hex, emissive: hex, emissiveIntensity: 0.82, roughness: 0.15, metalness: 0.72 });
+            playerLight.color.set(hex);
         }
         function uploadImage(input) {
             if (!input.files || !input.files[0]) return;
@@ -1012,18 +1021,25 @@
         }
         function renderGradients() {
             const list = document.getElementById('grad-list'); list.innerHTML = '';
-            GRADIENTS.forEach(colors => {
+            GRADIENTS.forEach((colors, idx) => {
                 const card = document.createElement('div'); card.className = 'skin-card';
                 card.style.background = `linear-gradient(135deg, ${colors[0]}, ${colors[1]})`;
                 card.onclick = () => {
+                    document.querySelectorAll('.skin-card').forEach(el => el.classList.remove('selected'));
+                    card.classList.add('selected');
+                    localStorage.setItem('frx_qe_skin_idx', String(idx));
                     const c = document.createElement('canvas'); c.width = 256; c.height = 256;
                     const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 256, 256);
                     g.addColorStop(0, colors[0]); g.addColorStop(1, colors[1]);
                     x.fillStyle = g; x.fillRect(0, 0, 256, 256);
-                    player.material = new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(c), roughness: 0.15, metalness: 0.6 });
+                    player.material = new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(c), roughness: 0.16, metalness: 0.65 });
                 };
                 list.appendChild(card);
             });
+        }
+        function loadSavedSkin() {
+            const savedColor = localStorage.getItem('frx_qe_skin_color');
+            if (savedColor) setCustomColor(savedColor);
         }
     </script>
 </body>
