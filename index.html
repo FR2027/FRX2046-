@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>FRX 量子方程 2046 | 街機硬體旗艦版</title>
-    <meta name="description" content="FRX 量子方程 2046 硬體旗艦版：3D 軌道切換、虛擬街機把手、道具系統與超載破壞快感。">
+    <meta name="description" content="FRX 量子方程 2046 硬體旗艦版：3D 軌道切換、明確街機按鍵、道具系統與超載破壞快感。">
 
     <!-- iOS Safari 加入主畫面全螢幕 -->
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -59,7 +59,7 @@
 
         #canvas-container { position: fixed; inset: 0; z-index: 1; }
 
-        /* 工業暗角與衝刺訊號框（去 AI 漸層糊光） */
+        /* 工業暗角與衝刺/護盾訊號框 */
         #fx-vignette {
             position: fixed;
             inset: 0;
@@ -70,14 +70,18 @@
             transition: box-shadow 0.16s ease, border-color 0.16s ease;
         }
         #fx-vignette.dashing {
-            border-color: rgba(255, 176, 32, 0.7);
-            box-shadow: inset 0 0 64px rgba(255, 176, 32, 0.22), inset 0 0 120px rgba(0, 0, 0, 0.88);
+            border-color: rgba(255, 176, 32, 0.72);
+            box-shadow: inset 0 0 64px rgba(255, 176, 32, 0.24), inset 0 0 120px rgba(0, 0, 0, 0.88);
+        }
+        #fx-vignette.hit-flash {
+            border-color: rgba(255, 46, 99, 0.9);
+            box-shadow: inset 0 0 90px rgba(255, 46, 99, 0.35);
         }
 
         /* 浮動提示 */
         #toast {
             position: fixed;
-            top: 21%;
+            top: 20%;
             left: 50%;
             transform: translateX(-50%) translateY(6px);
             z-index: 25;
@@ -85,7 +89,7 @@
             font-weight: 900;
             letter-spacing: 3px;
             padding: 6px 14px;
-            background: rgba(12, 16, 23, 0.94);
+            background: rgba(12, 16, 23, 0.95);
             border: 1px solid var(--amber);
             color: var(--amber);
             opacity: 0;
@@ -127,9 +131,10 @@
         }
         .sub-stats b { color: var(--text); }
         .combo-badge { color: var(--amber); font-weight: 900; }
+        .theme-badge { color: var(--cyan); font-weight: 700; }
 
         .dash-bar-wrap {
-            width: 152px;
+            width: 164px;
             height: 7px;
             background: var(--surface);
             border: 1px solid var(--border);
@@ -143,7 +148,7 @@
         }
 
         /* 道具狀態標籤 */
-        .buff-row { display: flex; gap: 6px; margin-top: 6px; }
+        .buff-row { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
         .buff-pill {
             font-size: 10px; font-weight: 900; padding: 2px 8px;
             letter-spacing: 1px; display: none;
@@ -152,6 +157,7 @@
         }
         .buff-pill.shield { display: inline-block; border-color: var(--green); color: var(--green); }
         .buff-pill.magnet { display: inline-block; border-color: var(--gold); color: var(--gold); }
+        .buff-pill.invuln { display: inline-block; border-color: var(--cyan); color: var(--cyan); }
 
         .hud-actions { display: flex; gap: 8px; pointer-events: auto; }
         .icon-btn {
@@ -166,11 +172,11 @@
         .icon-btn.muted { color: var(--magenta); border-color: var(--magenta); }
         .icon-btn svg { width: 19px; height: 19px; fill: currentColor; }
 
-        /* 街機螢幕把手 (Virtual Gamepad) */
+        /* 明確的街機螢幕按鍵組 (取代滑動搖桿) */
         #arcade-pad {
             position: fixed;
             bottom: 0; left: 0; right: 0;
-            padding: 0 max(18px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+            padding: 0 max(16px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
             display: none;
             justify-content: space-between;
             align-items: flex-end;
@@ -178,62 +184,48 @@
             pointer-events: none;
         }
 
-        /* 左側：硬體滑動搖桿 */
-        .joystick-base {
-            pointer-events: auto;
-            width: 148px;
-            height: 74px;
-            background: var(--surface);
-            border: 1.5px solid var(--border);
-            box-shadow: 0 6px 0 #030406, 0 14px 28px rgba(0, 0, 0, 0.72);
-            position: relative;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 12px;
-        }
-        .joy-arrow { color: var(--muted); font-size: 13px; font-weight: 900; pointer-events: none; }
-        .joystick-knob {
-            position: absolute;
-            top: 50%; left: 50%;
-            width: 50px; height: 54px;
-            transform: translate(-50%, -50%);
-            background: var(--surface-2);
-            border: 1.5px solid var(--cyan);
-            box-shadow: inset 0 0 0 1px rgba(24, 224, 255, 0.25);
-            transition: transform 0.07s ease-out;
-            pointer-events: none;
-        }
-
-        /* 右側：實體街機按鍵 */
-        .action-cluster {
+        .steer-cluster, .action-cluster {
             pointer-events: auto;
             display: flex;
-            gap: 12px;
+            gap: 10px;
             align-items: flex-end;
         }
+
         .arcade-btn {
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            gap: 2px;
+            gap: 3px;
             font-weight: 900;
             letter-spacing: 1px;
             background: var(--surface);
-            box-shadow: 0 6px 0 #030406, 0 12px 24px rgba(0, 0, 0, 0.72);
-            transition: transform 0.06s ease, box-shadow 0.06s ease, background-color 0.08s ease;
+            box-shadow: 0 6px 0 #030406, 0 12px 24px rgba(0, 0, 0, 0.75);
+            transition: transform 0.05s ease, box-shadow 0.05s ease, background-color 0.08s ease;
             position: relative;
         }
+        .arcade-btn.steer {
+            width: 74px;
+            height: 74px;
+            border: 1.5px solid var(--border);
+            color: var(--text);
+            font-size: 11px;
+        }
+        .arcade-btn.steer:active, .arcade-btn.steer.active {
+            border-color: var(--cyan);
+            color: var(--cyan);
+        }
         .arcade-btn.jump {
-            width: 82px; height: 74px;
+            width: 82px;
+            height: 74px;
             border: 1.5px solid var(--cyan);
             color: var(--cyan);
             font-size: 11px;
         }
         .arcade-btn.dash {
-            width: 78px; height: 70px;
-            margin-bottom: 10px;
+            width: 76px;
+            height: 68px;
+            margin-bottom: 8px;
             border: 1.5px solid var(--border);
             color: var(--muted);
             font-size: 11px;
@@ -247,7 +239,15 @@
             box-shadow: 0 1px 0 #030406;
             background: var(--surface-2);
         }
-        .arcade-btn svg { width: 20px; height: 20px; fill: currentColor; }
+        .arcade-btn svg { width: 22px; height: 22px; fill: currentColor; }
+        .key-tag {
+            position: absolute;
+            top: 4px;
+            right: 6px;
+            font-size: 8px;
+            color: var(--muted);
+            letter-spacing: 0;
+        }
 
         /* 覆蓋層與面板 */
         .overlay {
@@ -326,11 +326,13 @@
             <div class="sub-stats">
                 <span>BEST <b id="ui-best">0</b></span>
                 <span class="combo-badge" id="ui-combo"></span>
+                <span class="theme-badge" id="ui-theme">量子青藍</span>
             </div>
             <div class="dash-bar-wrap"><div id="dash-bar-fill"></div></div>
             <div class="buff-row">
                 <span class="buff-pill" id="buff-shield">護盾 ON</span>
                 <span class="buff-pill" id="buff-magnet">磁鐵 ON</span>
+                <span class="buff-pill" id="buff-invuln">緩衝</span>
             </div>
         </div>
         <div class="hud-actions">
@@ -343,19 +345,28 @@
         </div>
     </div>
 
-    <!-- 升級版街機螢幕把手 -->
+    <!-- 明確的街機螢幕按鍵組 -->
     <div id="arcade-pad">
-        <div class="joystick-base" id="joystick">
-            <span class="joy-arrow">L</span>
-            <div class="joystick-knob" id="joy-knob"></div>
-            <span class="joy-arrow">R</span>
+        <div class="steer-cluster">
+            <button class="arcade-btn steer" id="btn-left" aria-label="向左切軌">
+                <span class="key-tag">L</span>
+                <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+                <span>左軌</span>
+            </button>
+            <button class="arcade-btn steer" id="btn-right" aria-label="向右切軌">
+                <span class="key-tag">R</span>
+                <svg viewBox="0 0 24 24"><path d="M8.59 16.59L10 18l6-6-6-6-1.41 1.41L13.17 12z"/></svg>
+                <span>右軌</span>
+            </button>
         </div>
         <div class="action-cluster">
-            <button class="arcade-btn dash" id="btn-dash">
+            <button class="arcade-btn dash" id="btn-dash" aria-label="衝刺">
+                <span class="key-tag">SHF</span>
                 <svg viewBox="0 0 24 24"><path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z"/></svg>
                 <span>衝刺</span>
             </button>
-            <button class="arcade-btn jump" id="btn-jump">
+            <button class="arcade-btn jump" id="btn-jump" aria-label="跳躍">
+                <span class="key-tag">JMP</span>
                 <svg viewBox="0 0 24 24"><path d="M7.41 15.41L12 10.83l4.59 4.58L18 14l-6-6-6 6z"/></svg>
                 <span>跳躍</span>
             </button>
@@ -377,7 +388,7 @@
             <button class="btn-secondary" onclick="openSkinFromStart()">自定義方塊外觀</button>
             <div class="hint-box">
                 電腦：<b>← / →</b> 切軌 ｜ <b>空白鍵 / ↑</b> 跳躍 ｜ <b>Shift</b> 衝刺破壞<br>
-                手機：左側<b>滑動搖桿</b>切軌 ｜ 右側<b>街機按鍵</b>跳躍與衝刺
+                手機：左下<b>左軌／右軌</b>按鍵 ｜ 右下<b>衝刺／跳躍</b>按鍵
             </div>
         </div>
     </div>
@@ -488,21 +499,22 @@
         }
 
         /* 遊戲核心變數與 Three.js 場景 */
-        let scene, camera, renderer, player, playerEdges, shieldRing, gridHelper, playerLight, starGeo, sunMesh, rails = [];
+        let scene, camera, renderer, player, playerEdges, shadowPad, shieldRing, gridHelper, playerLight, fillLight, starGeo, sunMesh, rails = [], bollards = [];
         let gates = [], obstacles = [], orbs = [], powerups = [], trails = [], explosions = [];
         let gameState = 'START', openedFromStart = false;
         let score = 0, bestScore = parseInt(localStorage.getItem('frx_qe_best') || '0', 10);
         let combo = 0, maxCombo = 0, smashedCount = 0, comboDecayAt = 0;
-        let dashEnergy = 100, isDashing = false, dashEnd = 0, shakeTime = 0;
+        let dashEnergy = 100, isDashing = false, dashEnd = 0, invulnEnd = 0, shakeTime = 0, hitFlashTimer = 0;
         let hasShield = false, magnetEnd = 0, themeIdx = -1;
         let lane = 0; const LANES = [-2.6, 0, 2.6];
-        let playerY = 0.5, vy = 0, isGrounded = true, targetRotX = 0;
+        let playerY = 0.5, vy = 0, isGrounded = true, targetRotX = 0, jumpBufferUntil = 0;
         let baseSpeed = 0.78, spawnTimer = 0, lastFrame = performance.now();
+        let customTexture = null;
 
         const THEMES = [
-            { bg: 0x06080c, fog: 0x06080c, main: 0x18e0ff, accent: 0x253042, name: '量子青藍' },
-            { bg: 0x090710, fog: 0x090710, main: 0xd946ef, accent: 0x3b2868, name: '超載幻紫' },
-            { bg: 0x0e0609, fog: 0x0e0609, main: 0xff2e63, accent: 0x5c1d2e, name: '終極赤核' }
+            { bg: 0x06080c, fog: 0x06080c, main: 0x18e0ff, accent: 0x253042, grid: 0x1a2230, name: '量子青藍' },
+            { bg: 0x090710, fog: 0x090710, main: 0xd946ef, accent: 0x3b2868, grid: 0x271d3d, name: '超載幻紫' },
+            { bg: 0x0e0609, fog: 0x0e0609, main: 0xff2e63, accent: 0x5c1d2e, grid: 0x331622, name: '終極赤核' }
         ];
         const GRADIENTS = [
             ['#18e0ff', '#0f766e'], ['#ff2e63', '#7c2d12'], ['#10e89a', '#1e3a8a'],
@@ -515,31 +527,48 @@
         loadSavedSkin();
         document.getElementById('ui-best').innerText = bestScore;
 
+        function disposeMesh(obj) {
+            if (!obj) return;
+            scene.remove(obj);
+            if (obj.geometry) obj.geometry.dispose();
+            if (obj.material) {
+                if (Array.isArray(obj.material)) obj.material.forEach(m => m.dispose());
+                else obj.material.dispose();
+            }
+        }
+
         function initThree() {
             scene = new THREE.Scene();
             scene.background = new THREE.Color(0x06080c);
-            scene.fog = new THREE.FogExp2(0x06080c, 0.0155);
+            scene.fog = new THREE.FogExp2(0x06080c, 0.0145);
 
-            camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 320);
+            camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 340);
             renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
             renderer.setSize(window.innerWidth, window.innerHeight);
             renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
             renderer.toneMapping = THREE.ACESFilmicToneMapping;
-            renderer.toneMappingExposure = 1.2;
+            renderer.toneMappingExposure = 1.24;
             document.getElementById('canvas-container').appendChild(renderer.domElement);
 
-            // 遠景硬體光環（取代誇張日落漸層）
+            // 遠景硬體光環與內圈刻度
             sunMesh = new THREE.Mesh(
-                new THREE.RingGeometry(21, 22.6, 64),
-                new THREE.MeshBasicMaterial({ color: 0x253042, side: THREE.DoubleSide, transparent: true, opacity: 0.65 })
+                new THREE.RingGeometry(21, 22.8, 64),
+                new THREE.MeshBasicMaterial({ color: 0x253042, side: THREE.DoubleSide, transparent: true, opacity: 0.72 })
             );
             sunMesh.position.set(0, 14, -155);
             scene.add(sunMesh);
 
+            const innerRing = new THREE.Mesh(
+                new THREE.RingGeometry(15.2, 15.6, 64),
+                new THREE.MeshBasicMaterial({ color: 0x18e0ff, side: THREE.DoubleSide, transparent: true, opacity: 0.22 })
+            );
+            innerRing.position.set(0, 14, -154);
+            scene.add(innerRing);
+
             // 高質感反光地面
             const floor = new THREE.Mesh(
-                new THREE.PlaneGeometry(50, 260),
-                new THREE.MeshStandardMaterial({ color: 0x080b10, roughness: 0.24, metalness: 0.88 })
+                new THREE.PlaneGeometry(54, 270),
+                new THREE.MeshStandardMaterial({ color: 0x080b10, roughness: 0.22, metalness: 0.9 })
             );
             floor.rotation.x = -Math.PI / 2; floor.position.z = -100;
             scene.add(floor);
@@ -552,7 +581,7 @@
             [-4.3, 4.3].forEach(x => {
                 const rail = new THREE.Mesh(
                     new THREE.BoxGeometry(0.18, 0.2, 220),
-                    new THREE.MeshStandardMaterial({ color: 0x18e0ff, emissive: 0x18e0ff, emissiveIntensity: 1.15 })
+                    new THREE.MeshStandardMaterial({ color: 0x18e0ff, emissive: 0x18e0ff, emissiveIntensity: 1.2 })
                 );
                 rail.position.set(x, 0.1, -90);
                 scene.add(rail); rails.push(rail);
@@ -566,11 +595,23 @@
                 scene.add(div);
             });
 
+            // 賽道側邊刻度燈柱
+            for (let i = 0; i < 12; i++) {
+                [-4.75, 4.75].forEach(x => {
+                    const post = new THREE.Mesh(
+                        new THREE.BoxGeometry(0.16, 1.4, 0.16),
+                        new THREE.MeshStandardMaterial({ color: 0x182232, emissive: 0x18e0ff, emissiveIntensity: 0.45, metalness: 0.8 })
+                    );
+                    post.position.set(x, 0.7, -i * 15);
+                    scene.add(post); bollards.push(post);
+                });
+            }
+
             // 賽道龍門框
             for (let i = 0; i < 9; i++) {
                 const arch = new THREE.Mesh(
                     new THREE.BoxGeometry(9.6, 0.12, 0.28),
-                    new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0x18e0ff : 0x334155, transparent: true, opacity: 0.55 })
+                    new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0x18e0ff : 0x334155, transparent: true, opacity: 0.58 })
                 );
                 arch.position.set(0, 5.2, -i * 18);
                 scene.add(arch);
@@ -578,28 +619,36 @@
             }
 
             // 星空高速粒子
-            const starCount = 260, pos = new Float32Array(starCount * 3);
+            const starCount = 280, pos = new Float32Array(starCount * 3);
             for (let i = 0; i < starCount; i++) {
-                pos[i * 3] = (Math.random() - 0.5) * 80;
+                pos[i * 3] = (Math.random() - 0.5) * 84;
                 pos[i * 3 + 1] = Math.random() * 28 + 2;
-                pos[i * 3 + 2] = -Math.random() * 160;
+                pos[i * 3 + 2] = -Math.random() * 165;
             }
             starGeo = new THREE.BufferGeometry();
             starGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-            scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0x94a3b8, size: 0.3, transparent: true, opacity: 0.7 })));
+            scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0x94a3b8, size: 0.3, transparent: true, opacity: 0.72 })));
 
-            // 玩家量子方塊 + 金屬發光線框 + 護盾光環
+            // 玩家量子方塊 + 金屬發光線框 + 地面投影 + 護盾光環
             const pGeo = new THREE.BoxGeometry(0.95, 0.95, 0.95);
             player = new THREE.Mesh(pGeo, new THREE.MeshStandardMaterial({
-                color: 0x18e0ff, emissive: 0x0e7490, emissiveIntensity: 0.85, roughness: 0.16, metalness: 0.75
+                color: 0x18e0ff, emissive: 0x0e7490, emissiveIntensity: 0.88, roughness: 0.16, metalness: 0.76
             }));
             playerEdges = new THREE.LineSegments(
                 new THREE.EdgesGeometry(pGeo),
-                new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.92 })
+                new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.94 })
             );
             player.add(playerEdges);
             player.position.set(0, 0.5, 0);
             scene.add(player);
+
+            shadowPad = new THREE.Mesh(
+                new THREE.PlaneGeometry(1.05, 1.05),
+                new THREE.MeshBasicMaterial({ color: 0x18e0ff, transparent: true, opacity: 0.24, depthWrite: false })
+            );
+            shadowPad.rotation.x = -Math.PI / 2;
+            shadowPad.position.set(0, 0.04, 0);
+            scene.add(shadowPad);
 
             shieldRing = new THREE.Mesh(
                 new THREE.TorusGeometry(0.95, 0.06, 12, 32),
@@ -608,12 +657,15 @@
             shieldRing.rotation.x = Math.PI / 2;
             scene.add(shieldRing);
 
-            // 燈光
-            scene.add(new THREE.AmbientLight(0xffffff, 0.65));
-            const dir = new THREE.DirectionalLight(0xe2e8f0, 1.2);
+            // 燈光層次
+            scene.add(new THREE.AmbientLight(0xffffff, 0.62));
+            const dir = new THREE.DirectionalLight(0xe2e8f0, 1.25);
             dir.position.set(8, 18, 12);
             scene.add(dir);
-            playerLight = new THREE.PointLight(0x18e0ff, 2.6, 20);
+            fillLight = new THREE.DirectionalLight(0x18e0ff, 0.35);
+            fillLight.position.set(-10, 6, -40);
+            scene.add(fillLight);
+            playerLight = new THREE.PointLight(0x18e0ff, 2.8, 22);
             scene.add(playerLight);
 
             bindEvents();
@@ -635,58 +687,50 @@
                     if (e.code === 'Space' && gameState === 'START') startGame(); return;
                 }
                 const k = e.key.toLowerCase();
-                if (k === 'arrowleft' || k === 'a') moveLane(-1);
-                if (k === 'arrowright' || k === 'd') moveLane(1);
-                if (k === ' ' || k === 'arrowup' || k === 'w') { e.preventDefault(); doJump(); }
-                if (k === 'shift') doDash();
+                if (k === 'arrowleft' || k === 'a') { flashBtn('btn-left'); moveLane(-1); }
+                if (k === 'arrowright' || k === 'd') { flashBtn('btn-right'); moveLane(1); }
+                if (k === ' ' || k === 'arrowup' || k === 'w') { e.preventDefault(); flashBtn('btn-jump'); doJump(); }
+                if (k === 'shift') { flashBtn('btn-dash'); doDash(); }
             });
 
-            // 左側滑動搖桿把手邏輯
-            const joy = document.getElementById('joystick'), knob = document.getElementById('joy-knob');
-            let joyActive = false, startX = 0, lastLaneStep = 0;
-
-            const joyStart = e => {
-                e.preventDefault(); initAudio();
-                joyActive = true;
-                startX = (e.touches ? e.touches[0].clientX : e.clientX);
-                lastLaneStep = 0;
-            };
-            const joyMove = e => {
-                if (!joyActive) return;
-                const cx = (e.touches ? e.touches[0].clientX : e.clientX);
-                const dx = Math.max(-40, Math.min(40, cx - startX));
-                knob.style.transform = `translate(calc(-50% + ${dx}px), -50%)`;
-                const step = dx < -18 ? -1 : (dx > 18 ? 1 : 0);
-                if (step !== 0 && step !== lastLaneStep) {
-                    moveLane(step);
-                    lastLaneStep = step;
-                } else if (step === 0) lastLaneStep = 0;
-            };
-            const joyEnd = () => {
-                joyActive = false;
-                knob.style.transform = 'translate(-50%, -50%)';
-            };
-            joy.addEventListener('touchstart', joyStart, { passive: false });
-            window.addEventListener('touchmove', joyMove, { passive: true });
-            window.addEventListener('touchend', joyEnd);
-            joy.addEventListener('mousedown', joyStart);
-            window.addEventListener('mousemove', joyMove);
-            window.addEventListener('mouseup', joyEnd);
-
-            // 右側街機按鍵
+            // 四顆明確街機按鍵：支援 touchstart 與 mousedown，互不干擾
             const bindBtn = (id, fn) => {
                 const el = document.getElementById(id);
-                const fire = e => {
+                let handledTouch = false;
+                const fireTouch = e => {
                     e.preventDefault(); e.stopPropagation();
+                    handledTouch = true;
                     el.classList.add('active');
-                    setTimeout(() => el.classList.remove('active'), 110);
                     fn();
                 };
-                el.addEventListener('touchstart', fire, { passive: false });
-                el.addEventListener('mousedown', fire);
+                const endTouch = () => {
+                    el.classList.remove('active');
+                    setTimeout(() => { handledTouch = false; }, 60);
+                };
+                const fireMouse = e => {
+                    if (handledTouch) return;
+                    e.preventDefault(); e.stopPropagation();
+                    el.classList.add('active');
+                    fn();
+                    setTimeout(() => el.classList.remove('active'), 110);
+                };
+                el.addEventListener('touchstart', fireTouch, { passive: false });
+                el.addEventListener('touchend', endTouch);
+                el.addEventListener('touchcancel', endTouch);
+                el.addEventListener('mousedown', fireMouse);
             };
+            bindBtn('btn-left', () => moveLane(-1));
+            bindBtn('btn-right', () => moveLane(1));
             bindBtn('btn-jump', doJump);
             bindBtn('btn-dash', doDash);
+        }
+
+        function flashBtn(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.add('active');
+            clearTimeout(el._ft);
+            el._ft = setTimeout(() => el.classList.remove('active'), 110);
         }
 
         function moveLane(dir) {
@@ -695,22 +739,26 @@
             if (next !== lane) { lane = next; playTone('triangle', 340, 560, 0.06, 0.08); }
         }
         function doJump() {
-            if (gameState !== 'PLAYING' || !isGrounded) return;
-            initAudio(); isGrounded = false; vy = 0.36; targetRotX -= Math.PI * 2;
+            if (gameState !== 'PLAYING') return;
+            jumpBufferUntil = performance.now() + 140;
+            if (!isGrounded) return;
+            initAudio(); isGrounded = false; jumpBufferUntil = 0;
+            vy = 0.36; targetRotX -= Math.PI * 2;
             playTone('square', 240, 720, 0.12, 0.09);
         }
         function doDash() {
             if (gameState !== 'PLAYING' || isDashing || dashEnergy < 35) return;
             initAudio(); isDashing = true; dashEnergy = Math.max(0, dashEnergy - 35);
-            dashEnd = performance.now() + 1000;
+            dashEnd = performance.now() + 1050;
+            invulnEnd = Math.max(invulnEnd, dashEnd + 160);
             document.getElementById('fx-vignette').classList.add('dashing');
             playTone('sawtooth', 140, 560, 0.26, 0.12);
             showToast('超載衝刺!', '#ffb020');
         }
 
         function spawnExplosion(pos, colorHex) {
-            for (let i = 0; i < 14; i++) {
-                if (explosions.length > 90) { const old = explosions.shift(); scene.remove(old.mesh); }
+            for (let i = 0; i < 16; i++) {
+                if (explosions.length > 96) { const old = explosions.shift(); disposeMesh(old.mesh); }
                 const shard = new THREE.Mesh(
                     new THREE.BoxGeometry(0.28, 0.28, 0.28),
                     new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 1 })
@@ -719,9 +767,10 @@
                 scene.add(shard);
                 explosions.push({
                     mesh: shard,
-                    vx: (Math.random() - 0.5) * 0.45,
-                    vy: Math.random() * 0.35 + 0.08,
-                    vz: (Math.random() - 0.5) * 0.45,
+                    vx: (Math.random() - 0.5) * 0.48,
+                    vy: Math.random() * 0.36 + 0.08,
+                    vz: (Math.random() - 0.5) * 0.48,
+                    vr: (Math.random() - 0.5) * 0.25,
                     life: 1
                 });
             }
@@ -764,18 +813,18 @@
         }
 
         function resetWorld() {
-            obstacles.forEach(o => scene.remove(o.mesh));
-            orbs.forEach(o => scene.remove(o));
-            powerups.forEach(p => scene.remove(p.mesh));
-            trails.forEach(t => scene.remove(t));
-            explosions.forEach(e => scene.remove(e.mesh));
+            obstacles.forEach(o => { disposeMesh(o.mesh); disposeMesh(o.base); });
+            orbs.forEach(o => disposeMesh(o));
+            powerups.forEach(p => disposeMesh(p.mesh));
+            trails.forEach(t => disposeMesh(t));
+            explosions.forEach(e => disposeMesh(e.mesh));
             obstacles = []; orbs = []; powerups = []; trails = []; explosions = [];
             score = 0; combo = 0; maxCombo = 0; smashedCount = 0; comboDecayAt = 0;
-            dashEnergy = 100; isDashing = false;
-            hasShield = false; magnetEnd = 0; themeIdx = -1;
+            dashEnergy = 100; isDashing = false; dashEnd = 0; invulnEnd = 0; shakeTime = 0; hitFlashTimer = 0;
+            hasShield = false; magnetEnd = 0; themeIdx = -1; jumpBufferUntil = 0;
             lane = 0; playerY = 0.5; vy = 0; isGrounded = true; targetRotX = 0;
             player.position.set(0, 0.5, 0); player.rotation.set(0, 0, 0);
-            document.getElementById('fx-vignette').classList.remove('dashing');
+            document.getElementById('fx-vignette').className = '';
             applyTheme(0); spawnTimer = 0; updateHUD();
         }
 
@@ -786,43 +835,63 @@
             scene.background.setHex(t.bg);
             scene.fog.color.setHex(t.fog);
             sunMesh.material.color.setHex(t.accent);
+            fillLight.color.setHex(t.main);
             rails.forEach(r => { r.material.color.setHex(t.main); r.material.emissive.setHex(t.main); });
+            bollards.forEach(b => { b.material.emissive.setHex(t.main); });
+            document.getElementById('ui-theme').innerText = t.name;
+        }
+
+        function createObstacleBase(x, width) {
+            const base = new THREE.Mesh(
+                new THREE.BoxGeometry(width + 0.25, 0.14, 1.8),
+                new THREE.MeshBasicMaterial({ color: 0xff2e63, transparent: true, opacity: 0.48 })
+            );
+            base.position.set(x, 0.07, -115);
+            scene.add(base);
+            return base;
         }
 
         function spawnWave() {
             const order = [0, 1, 2].sort(() => Math.random() - 0.5);
-            if (Math.random() < 0.36) {
+            // 永遠保留至少一條安全軌道（order[2]），避免雙障礙封死
+            if (Math.random() < 0.35) {
+                const x = LANES[order[0]];
                 const mesh = new THREE.Mesh(
-                    new THREE.BoxGeometry(2.2, 0.85, 0.55),
-                    new THREE.MeshStandardMaterial({ color: 0xff2e63, emissive: 0xff2e63, emissiveIntensity: 1.05 })
+                    new THREE.BoxGeometry(2.2, 0.85, 0.65),
+                    new THREE.MeshStandardMaterial({ color: 0xff2e63, emissive: 0xff2e63, emissiveIntensity: 1.08 })
                 );
-                mesh.position.set(LANES[order[0]], 0.45, -115);
-                scene.add(mesh); obstacles.push({ mesh, type: 'low' });
+                mesh.position.set(x, 0.45, -115);
+                const base = createObstacleBase(x, 2.2);
+                scene.add(mesh);
+                obstacles.push({ mesh, base, type: 'low', prevZ: -115 });
             } else {
                 const count = (Math.random() < 0.48 && score > 160) ? 2 : 1;
                 for (let i = 0; i < count; i++) {
+                    const x = LANES[order[i]];
                     const mesh = new THREE.Mesh(
                         new THREE.BoxGeometry(1.45, 2.3, 1.45),
-                        new THREE.MeshStandardMaterial({ color: 0xff2e63, emissive: 0xff2e63, emissiveIntensity: 0.92, roughness: 0.16 })
+                        new THREE.MeshStandardMaterial({ color: 0xff2e63, emissive: 0xff2e63, emissiveIntensity: 0.95, roughness: 0.16 })
                     );
-                    mesh.position.set(LANES[order[i]], 1.15, -115);
-                    scene.add(mesh); obstacles.push({ mesh, type: 'tall' });
+                    mesh.position.set(x, 1.15, -115);
+                    const base = createObstacleBase(x, 1.45);
+                    scene.add(mesh);
+                    obstacles.push({ mesh, base, type: 'tall', prevZ: -115 });
                 }
             }
 
-            if (Math.random() < 0.72) {
+            if (Math.random() < 0.74) {
                 const orb = new THREE.Mesh(
-                    new THREE.OctahedronGeometry(0.4, 0),
-                    new THREE.MeshStandardMaterial({ color: 0xffb020, emissive: 0xd97706, emissiveIntensity: 1.25 })
+                    new THREE.OctahedronGeometry(0.42, 0),
+                    new THREE.MeshStandardMaterial({ color: 0xffb020, emissive: 0xd97706, emissiveIntensity: 1.28 })
                 );
                 orb.position.set(LANES[order[2]], Math.random() < 0.3 ? 1.8 : 0.75, -115);
                 scene.add(orb); orbs.push(orb);
-            } else if (Math.random() < 0.18) {
+            } else if (Math.random() < 0.22) {
                 const type = Math.random() < 0.5 ? 'shield' : 'magnet';
                 const col = type === 'shield' ? 0x10e89a : 0xffb020;
                 const mesh = new THREE.Mesh(
                     new THREE.IcosahedronGeometry(0.5, 0),
-                    new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 1.3 })
+                    new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 1.32 })
                 );
                 mesh.position.set(LANES[order[2]], 0.95, -115);
                 scene.add(mesh); powerups.push({ mesh, type });
@@ -830,6 +899,7 @@
         }
 
         function updateHUD() {
+            const now = performance.now();
             document.getElementById('ui-score').innerText = Math.floor(score);
             document.getElementById('ui-best').innerText = bestScore;
             document.getElementById('ui-combo').innerText = combo >= 2 ? `COMBO x${combo}` : '';
@@ -838,13 +908,14 @@
             fill.style.backgroundColor = isDashing ? '#ffb020' : '#18e0ff';
             document.getElementById('btn-dash').classList.toggle('ready', dashEnergy >= 35);
             document.getElementById('buff-shield').className = hasShield ? 'buff-pill shield' : 'buff-pill';
-            document.getElementById('buff-magnet').className = performance.now() < magnetEnd ? 'buff-pill magnet' : 'buff-pill';
+            document.getElementById('buff-magnet').className = now < magnetEnd ? 'buff-pill magnet' : 'buff-pill';
+            document.getElementById('buff-invuln').className = now < invulnEnd ? 'buff-pill invuln' : 'buff-pill';
         }
 
         function triggerGameOver() {
             gameState = 'GAMEOVER'; stopBGM(); playCrash(); shakeTime = 20;
             spawnExplosion(player.position, 0x18e0ff);
-            document.getElementById('fx-vignette').classList.remove('dashing');
+            document.getElementById('fx-vignette').className = 'hit-flash';
             const final = Math.floor(score);
             if (final > bestScore) { bestScore = final; localStorage.setItem('frx_qe_best', String(bestScore)); }
             document.getElementById('final-score').innerText = final;
@@ -867,10 +938,19 @@
                 ex.mesh.position.x += ex.vx * dt;
                 ex.mesh.position.y += ex.vy * dt;
                 ex.mesh.position.z += ex.vz * dt;
+                ex.mesh.rotation.x += ex.vr * dt;
+                ex.mesh.rotation.y += ex.vr * dt;
                 ex.vy -= 0.015 * dt;
                 ex.life -= 0.03 * dt;
                 ex.mesh.material.opacity = Math.max(0, ex.life);
-                if (ex.life <= 0) { scene.remove(ex.mesh); explosions.splice(i, 1); }
+                if (ex.life <= 0) { disposeMesh(ex.mesh); explosions.splice(i, 1); }
+            }
+
+            if (hitFlashTimer > 0) {
+                hitFlashTimer -= dt;
+                if (hitFlashTimer <= 0 && gameState === 'PLAYING') {
+                    document.getElementById('fx-vignette').classList.remove('hit-flash');
+                }
             }
 
             if (gameState !== 'PLAYING') {
@@ -899,13 +979,21 @@
             else if (score > 700) applyTheme(1);
             else applyTheme(0);
 
-            // 玩家物理與姿態
+            // 玩家物理與姿態（含跳躍緩衝）
             player.position.x = THREE.MathUtils.lerp(player.position.x, LANES[lane + 1], Math.min(1, 0.25 * dt));
             vy -= 0.023 * dt; playerY += vy * dt;
-            if (playerY <= 0.5) { playerY = 0.5; vy = 0; isGrounded = true; }
+            if (playerY <= 0.5) {
+                playerY = 0.5; vy = 0; isGrounded = true;
+                if (now < jumpBufferUntil) doJump();
+            }
             player.position.y = playerY;
             player.rotation.x = THREE.MathUtils.lerp(player.rotation.x, targetRotX, 0.2 * dt);
             player.rotation.z = (LANES[lane + 1] - player.position.x) * -0.2;
+
+            // 地面投影隨高度縮放
+            const heightRatio = Math.max(0.35, 1 - (playerY - 0.5) * 0.16);
+            shadowPad.position.set(player.position.x, 0.04, player.position.z);
+            shadowPad.scale.set(heightRatio, heightRatio, 1);
 
             shieldRing.position.set(player.position.x, player.position.y, player.position.z);
             shieldRing.material.opacity = hasShield ? 0.85 : 0;
@@ -923,11 +1011,12 @@
             if (shakeTime > 0) { shakeTime -= dt; camera.position.x += (Math.random() - 0.5) * 0.25; }
             camera.lookAt(player.position.x * 0.2, 1.0, -16);
 
-            // 捲動龍門框、網格與星空
+            // 捲動龍門框、刻度燈柱、網格與星空
             gridHelper.position.z = ((gridHelper.position.z + speed * dt) % 4) - 90;
             gates.forEach(g => { g.position.z += speed * dt; if (g.position.z > 10) g.position.z -= 162; });
+            bollards.forEach(b => { b.position.z += speed * dt; if (b.position.z > 10) b.position.z -= 180; });
             const sp = starGeo.attributes.position.array;
-            for (let i = 0; i < sp.length; i += 3) { sp[i + 2] += speed * 1.4 * dt; if (sp[i + 2] > 10) sp[i + 2] = -150; }
+            for (let i = 0; i < sp.length; i += 3) { sp[i + 2] += speed * 1.4 * dt; if (sp[i + 2] > 10) sp[i + 2] = -155; }
             starGeo.attributes.position.needsUpdate = true;
 
             // 動態拖尾殘影
@@ -942,64 +1031,75 @@
             for (let i = trails.length - 1; i >= 0; i--) {
                 const t = trails[i]; t.position.z += speed * 0.65 * dt;
                 t.scale.multiplyScalar(0.92); t.material.opacity -= 0.036 * dt;
-                if (t.material.opacity <= 0) { scene.remove(t); trails.splice(i, 1); }
+                if (t.material.opacity <= 0) { disposeMesh(t); trails.splice(i, 1); }
             }
 
             // 生成波次
             spawnTimer -= dt;
-            if (spawnTimer <= 0) { spawnWave(); spawnTimer = Math.max(22, 50 - score * 0.008) / (isDashing ? 1.45 : 1); }
+            if (spawnTimer <= 0) { spawnWave(); spawnTimer = Math.max(23, 50 - score * 0.008) / (isDashing ? 1.45 : 1); }
 
-            // 障礙碰撞
+            // 障礙碰撞（加入前後幀 Z 區間掃描防穿模）
+            const isInvuln = now < invulnEnd;
             for (let i = obstacles.length - 1; i >= 0; i--) {
-                const o = obstacles[i]; o.mesh.position.z += speed * dt;
-                if (Math.abs(player.position.x - o.mesh.position.x) < 0.88 && Math.abs(player.position.z - o.mesh.position.z) < 0.88) {
-                    if (player.position.y < (o.type === 'low' ? 1.05 : 2.35)) {
-                        if (isDashing) {
-                            score += 60; combo++; smashedCount++; comboDecayAt = now + 3800;
-                            if (combo > maxCombo) maxCombo = combo;
-                            shakeTime = 6;
-                            spawnExplosion(o.mesh.position, 0xff2e63);
-                            playTone('square', 420, 960, 0.09, 0.11);
-                            scene.remove(o.mesh); obstacles.splice(i, 1); continue;
-                        } else if (hasShield) {
-                            hasShield = false; shakeTime = 8;
-                            spawnExplosion(o.mesh.position, 0x10e89a);
-                            playTone('triangle', 500, 200, 0.2, 0.14);
-                            showToast('護盾抵消!', '#10e89a');
-                            scene.remove(o.mesh); obstacles.splice(i, 1); continue;
-                        } else { triggerGameOver(); return; }
+                const o = obstacles[i];
+                o.prevZ = o.mesh.position.z;
+                o.mesh.position.z += speed * dt;
+                if (o.base) o.base.position.z = o.mesh.position.z;
+
+                const minZ = Math.min(o.prevZ, o.mesh.position.z) - 0.9;
+                const maxZ = Math.max(o.prevZ, o.mesh.position.z) + 0.9;
+                const hitZ = player.position.z >= minZ && player.position.z <= maxZ;
+                const hitX = Math.abs(player.position.x - o.mesh.position.x) < 0.92;
+
+                if (hitX && hitZ && player.position.y < (o.type === 'low' ? 1.05 : 2.35)) {
+                    if (isDashing) {
+                        score += 60; combo++; smashedCount++; comboDecayAt = now + 3800;
+                        if (combo > maxCombo) maxCombo = combo;
+                        shakeTime = 6;
+                        spawnExplosion(o.mesh.position, 0xff2e63);
+                        playTone('square', 420, 960, 0.09, 0.11);
+                        disposeMesh(o.mesh); disposeMesh(o.base); obstacles.splice(i, 1); continue;
+                    } else if (hasShield) {
+                        hasShield = false; invulnEnd = now + 750; shakeTime = 8; hitFlashTimer = 10;
+                        document.getElementById('fx-vignette').classList.add('hit-flash');
+                        spawnExplosion(o.mesh.position, 0x10e89a);
+                        playTone('triangle', 500, 200, 0.2, 0.14);
+                        showToast('護盾抵消!', '#10e89a');
+                        disposeMesh(o.mesh); disposeMesh(o.base); obstacles.splice(i, 1); continue;
+                    } else if (!isInvuln) {
+                        triggerGameOver(); return;
                     }
                 }
-                if (o.mesh.position.z > 12) { scene.remove(o.mesh); obstacles.splice(i, 1); }
+                if (o.mesh.position.z > 12) { disposeMesh(o.mesh); disposeMesh(o.base); obstacles.splice(i, 1); }
             }
 
             // 能量晶體 (支援磁鐵自動吸附)
             const magActive = now < magnetEnd;
             for (let i = orbs.length - 1; i >= 0; i--) {
                 const orb = orbs[i]; orb.position.z += speed * dt; orb.rotation.y += 0.09 * dt;
-                if (magActive && orb.position.z > -22 && orb.position.z < 4) {
-                    orb.position.lerp(player.position, 0.18 * dt);
+                if (magActive && orb.position.z > -24 && orb.position.z < 4) {
+                    orb.position.lerp(player.position, 0.2 * dt);
                 }
-                if (orb.position.distanceTo(player.position) < 1.35) {
+                if (orb.position.distanceTo(player.position) < 1.42) {
                     combo++; comboDecayAt = now + 3800;
                     if (combo > maxCombo) maxCombo = combo;
                     score += 35 + combo * 5; dashEnergy = Math.min(100, dashEnergy + 22);
                     playTone('sine', 680, 1280, 0.09, 0.09);
-                    scene.remove(orb); orbs.splice(i, 1); continue;
+                    disposeMesh(orb); orbs.splice(i, 1); continue;
                 }
-                if (orb.position.z > 12) { scene.remove(orb); orbs.splice(i, 1); }
+                if (orb.position.z > 12) { disposeMesh(orb); orbs.splice(i, 1); }
             }
 
             // 道具拾取
             for (let i = powerups.length - 1; i >= 0; i--) {
                 const p = powerups[i]; p.mesh.position.z += speed * dt; p.mesh.rotation.y += 0.07 * dt;
-                if (p.mesh.position.distanceTo(player.position) < 1.45) {
+                if (p.mesh.position.distanceTo(player.position) < 1.52) {
                     if (p.type === 'shield') { hasShield = true; showToast('獲得能量護盾!', '#10e89a'); }
                     else { magnetEnd = now + 7000; showToast('啟動晶體磁鐵!', '#ffd166'); }
                     playTone('sine', 520, 1040, 0.18, 0.12);
-                    scene.remove(p.mesh); powerups.splice(i, 1); continue;
+                    disposeMesh(p.mesh); powerups.splice(i, 1); continue;
                 }
-                if (p.mesh.position.z > 12) { scene.remove(p.mesh); powerups.splice(i, 1); }
+                if (p.mesh.position.z > 12) { disposeMesh(p.mesh); powerups.splice(i, 1); }
             }
 
             updateHUD();
@@ -1009,20 +1109,31 @@
         /* 造型自定義系統 */
         function setCustomColor(hex) {
             localStorage.setItem('frx_qe_skin_color', hex);
+            localStorage.removeItem('frx_qe_skin_idx');
+            document.querySelectorAll('.skin-card').forEach(el => el.classList.remove('selected'));
             document.getElementById('skin-color-input').value = hex;
+            if (customTexture) { customTexture.dispose(); customTexture = null; }
+            if (player.material) player.material.dispose();
             player.material = new THREE.MeshStandardMaterial({ color: hex, emissive: hex, emissiveIntensity: 0.82, roughness: 0.15, metalness: 0.72 });
             playerLight.color.set(hex);
         }
         function uploadImage(input) {
             if (!input.files || !input.files[0]) return;
             const r = new FileReader();
-            r.onload = e => new THREE.TextureLoader().load(e.target.result, tex => { player.material = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.2 }); });
+            r.onload = e => new THREE.TextureLoader().load(e.target.result, tex => {
+                if (customTexture) customTexture.dispose();
+                customTexture = tex;
+                if (player.material) player.material.dispose();
+                player.material = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.2 });
+            });
             r.readAsDataURL(input.files[0]);
         }
         function renderGradients() {
             const list = document.getElementById('grad-list'); list.innerHTML = '';
+            const savedIdx = parseInt(localStorage.getItem('frx_qe_skin_idx') || '-1', 10);
             GRADIENTS.forEach((colors, idx) => {
-                const card = document.createElement('div'); card.className = 'skin-card';
+                const card = document.createElement('div');
+                card.className = 'skin-card' + (idx === savedIdx ? ' selected' : '');
                 card.style.background = `linear-gradient(135deg, ${colors[0]}, ${colors[1]})`;
                 card.onclick = () => {
                     document.querySelectorAll('.skin-card').forEach(el => el.classList.remove('selected'));
@@ -1032,12 +1143,20 @@
                     const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 256, 256);
                     g.addColorStop(0, colors[0]); g.addColorStop(1, colors[1]);
                     x.fillStyle = g; x.fillRect(0, 0, 256, 256);
-                    player.material = new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(c), roughness: 0.16, metalness: 0.65 });
+                    if (customTexture) customTexture.dispose();
+                    customTexture = new THREE.CanvasTexture(c);
+                    if (player.material) player.material.dispose();
+                    player.material = new THREE.MeshStandardMaterial({ map: customTexture, roughness: 0.16, metalness: 0.65 });
                 };
                 list.appendChild(card);
             });
         }
         function loadSavedSkin() {
+            const savedIdx = parseInt(localStorage.getItem('frx_qe_skin_idx') || '-1', 10);
+            if (savedIdx >= 0 && savedIdx < GRADIENTS.length) {
+                const cards = document.querySelectorAll('.skin-card');
+                if (cards[savedIdx]) { cards[savedIdx].click(); return; }
+            }
             const savedColor = localStorage.getItem('frx_qe_skin_color');
             if (savedColor) setCustomColor(savedColor);
         }
